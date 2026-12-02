@@ -1,7 +1,22 @@
 import { Prisma, PrismaClient } from '@prisma/client';
+import { toDisplayText } from '../lib/html';
 
 export class SavedJobService {
     constructor(private db: PrismaClient) { }
+
+    private sanitizeSavedJob<T extends { job: { description: string | null } }>(
+        savedJob: T
+    ): T {
+        if (savedJob.job.description == null) return savedJob;
+
+        return {
+            ...savedJob,
+            job: {
+                ...savedJob.job,
+                description: toDisplayText(savedJob.job.description),
+            },
+        } as T;
+    }
     private isUniqueConstraintError(error: unknown): boolean {
         return (
             error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -27,7 +42,7 @@ export class SavedJobService {
         }
 
         try {
-            return await this.db.savedJob.create({
+            const savedJob = await this.db.savedJob.create({
                 data: {
                     userId,
                     jobId,
@@ -36,6 +51,8 @@ export class SavedJobService {
                     job: true,
                 },
             });
+
+            return this.sanitizeSavedJob(savedJob);
         } catch (error) {
             if (this.isUniqueConstraintError(error)) {
                 const conflict = new Error('Job already saved');
@@ -48,7 +65,7 @@ export class SavedJobService {
     }
 
     async getSavedJobs(userId: number) {
-        return this.db.savedJob.findMany({
+        const savedJobs = await this.db.savedJob.findMany({
             where: { userId },
             include: {
                 job: true,
@@ -57,6 +74,8 @@ export class SavedJobService {
                 savedAt: 'desc',
             },
         });
+
+        return savedJobs.map(savedJob => this.sanitizeSavedJob(savedJob));
     }
 
     async removeSavedJob(userId: number, jobId: string) {

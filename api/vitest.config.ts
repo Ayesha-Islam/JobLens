@@ -13,6 +13,7 @@ export default defineConfig({
       JWT_SECRET: 'test-only-secret-not-used-outside-vitest',
       REDIS_HOST: 'localhost',
       REDIS_PORT: '6379',
+      RATE_LIMIT_DISABLED: 'true',
     },
   },
   resolve: {

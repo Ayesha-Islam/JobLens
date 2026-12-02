@@ -47,7 +47,7 @@ export async function queryJobs(
   const orderByMap: Record<string, string> = {
     recent: '"postedAt" DESC NULLS LAST, "createdAt" DESC',
     oldest: '"postedAt" ASC NULLS LAST, "createdAt" ASC',
-    salary: 'salary DESC NULLS LAST, "postedAt" DESC NULLS LAST, "createdAt" DESC',
+    salary: 'COALESCE("salaryMax", "salaryMin") DESC NULLS LAST, "postedAt" DESC NULLS LAST, "createdAt" DESC',
   };
   const orderBy = orderByMap[filters.sortBy ?? 'recent'] ?? orderByMap.recent;
 
@@ -86,27 +86,53 @@ export async function queryJobStats(pool: Pool): Promise<JobStats> {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const [totalResult, todayResult, bySourceResult, byTypeResult] = await Promise.all([
+  const [
+    totalResult,
+    todayResult,
+    bySourceResult,
+    byTypeResult,
+    companyResult,
+  ] = await Promise.all([
+
     pool.query<{ total: number }>(
-      `SELECT COUNT(*)::int AS total FROM "Job" WHERE "isActive" = true`
+      `SELECT COUNT(*)::int AS total
+       FROM "Job"
+       WHERE "isActive" = true`
     ),
+
+
     pool.query<{ added_today: number }>(
-      `SELECT COUNT(*)::int AS added_today FROM "Job" WHERE "isActive" = true AND "createdAt" >= $1`,
+      `SELECT COUNT(*)::int AS added_today
+       FROM "Job"
+       WHERE "isActive" = true
+       AND "createdAt" >= $1`,
       [today]
     ),
+
+
     pool.query<{ source: string; count: number }>(
       `SELECT source, COUNT(*)::int AS count
-       FROM   "Job"
-       WHERE  "isActive" = true
-       GROUP  BY source
-       ORDER  BY count DESC`
+       FROM "Job"
+       WHERE "isActive" = true
+       GROUP BY source
+       ORDER BY count DESC`
     ),
+
+
     pool.query<{ type: string; count: number }>(
       `SELECT type::text, COUNT(*)::int AS count
-       FROM   "Job"
-       WHERE  "isActive" = true
-       GROUP  BY type
-       ORDER  BY count DESC`
+       FROM "Job"
+       WHERE "isActive" = true
+       GROUP BY type
+       ORDER BY count DESC`
+    ),
+
+
+    pool.query<{ unique_companies: number }>(
+      `SELECT COUNT(DISTINCT "companyKey")::int AS unique_companies
+       FROM "Job"
+       WHERE "isActive" = true
+       AND TRIM("companyKey") <> ''`
     ),
   ]);
 
@@ -115,5 +141,6 @@ export async function queryJobStats(pool: Pool): Promise<JobStats> {
     addedToday: todayResult.rows[0]?.added_today ?? 0,
     bySource: bySourceResult.rows,
     byType: byTypeResult.rows,
+    uniqueCompanies: companyResult.rows[0]?.unique_companies ?? 0,
   };
 }

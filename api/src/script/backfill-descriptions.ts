@@ -1,4 +1,5 @@
 import { db } from '../lib/prisma';
+import { cleanHtml, finalizeDescription } from '../lib/html';
 
 const BATCH_SIZE = 100;
 const SLEEP_MS = 200;
@@ -10,52 +11,9 @@ function sleep(ms: number): Promise<void> {
 function normalizeJobDescription(raw: string | null | undefined): string | null {
   if (!raw) return null;
 
-  const cleaned = raw
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-
-    // Preserve common HTML headings as markdown-style heading markers.
-    // The UI renders these lines as real headings without injecting HTML.
-    .replace(/<h[1-6][^>]*>/gi, '\n## ')
-    .replace(/<\/h[1-6]>/gi, '\n\n')
-    .replace(
-      /<(p|div)[^>]*>\s*<(strong|b)[^>]*>\s*([\s\S]{2,120}?)\s*<\/\2>\s*<\/\1>/gi,
-      (_match, _block, _bold, text) => `\n## ${text}\n\n`
-    )
-    .replace(
-      /<(strong|b)[^>]*>\s*([^<]{2,120}?)\s*(?:<br\s*\/?>\s*){1,}<\/\1>/gi,
-      (_match, _tag, text) => `\n## ${text}\n\n`
-    )
-
-    // Remove empty/whitespace-only HTML blocks before turning block tags into newlines.
-    .replace(/<(p|div|li|h[1-6])[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/\1>/gi, '')
-
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<(p|div|section|article|ul|ol|li)[^>]*>/gi, '\n')
-    .replace(/<\/(p|div|section|article|ul|ol|li)>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-
-    .replace(/[\u00A0\u200B\u200C\u200D\u2028\u2029\uFEFF]/g, ' ')
-    .replace(/\r\n/g, '\n')
-    .replace(/[ \t]+/g, ' ')
-    .replace(/\n[ \t]+/g, '\n')
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .replace(/^(## .+)\n(?!\n)/gm, '$1\n\n')
-    .trim();
+  const cleaned = finalizeDescription(cleanHtml(raw));
 
   return cleaned || null;
-}
-
-function hasDirtyDescription(description: string): boolean {
-  return /<\/?[a-z][\s\S]*>/i.test(description) || /&nbsp;|&amp;|&lt;|&gt;|&quot;|&#39;/i.test(description);
 }
 
 async function main() {
@@ -89,7 +47,7 @@ async function main() {
     for (const row of rows) {
       scanned++;
 
-      if (!row.description || !hasDirtyDescription(row.description)) {
+      if (!row.description) {
         unchanged++;
         continue;
       }

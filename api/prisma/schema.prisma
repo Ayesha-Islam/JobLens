@@ -12,6 +12,10 @@ model Job {
   position    String
   location    String?
   salary      String?
+  salaryMin      Int?
+  salaryMax      Int?
+  salaryCurrency String?
+  salaryPeriod   String?
   type        JobType  @default(FULL_TIME)
   url         String
   source      String
@@ -24,6 +28,7 @@ model Job {
 
   isActive  Boolean  @default(true)
   scrapedAt DateTime @default(now())
+  lastSeenAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -36,6 +41,8 @@ model Job {
   @@index([companyKey])
   @@index([positionKey])
   @@index([locationKey])
+  @@index([salaryMax])
+  @@index([lastSeenAt])
 }
 
 model ScrapeLog {
@@ -92,6 +99,8 @@ enum JobType {
   PART_TIME
   CONTRACT
   INTERNSHIP
+  FREELANCE
+  UNKNOWN
 }
 
 enum ScrapeStatus {

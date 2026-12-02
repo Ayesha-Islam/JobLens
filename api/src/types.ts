@@ -38,6 +38,7 @@ export interface ApiResponse<T = any> {
 export interface JobStats {
   total: number;
   addedToday: number;
+  uniqueCompanies: number;
   bySource: SourceStats[];
   byType: TypeStats[];
 }

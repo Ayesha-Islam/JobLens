@@ -19,6 +19,7 @@ vi.mock('puppeteer', () => ({
             throw new Error('Navigation failed');
           }
         }),
+        waitForNetworkIdle: vi.fn().mockResolvedValue(undefined),
         content: vi.fn().mockImplementation(async () => puppeteerState.html),
         close: vi.fn().mockResolvedValue(undefined),
       }),
@@ -190,6 +191,32 @@ describe('JobProcessor.process', () => {
 
     expect(savedJobs[0].description).toContain('senior backend engineer');
     expect(savedJobs[0].source).toBe('LinkedIn');
+  });
+
+  it('uses JSON-LD employmentType for LinkedIn jobs with unknown type', async () => {
+    const jobService = createJobService();
+    const processor = new JobProcessor(jobService, { timeout: 1 });
+
+    puppeteerState.gotoReject = false;
+    puppeteerState.html = `<script type="application/ld+json">${JSON.stringify({
+      description: validLongDescription(),
+      employmentType: 'FULL_TIME',
+    })}</script>`;
+
+    const result = await processor.process([
+      createJob({
+        source: 'LinkedIn',
+        url: 'https://www.linkedin.com/jobs/view/123',
+        description: 'short',
+        jobType: 'UNKNOWN',
+      }),
+    ], 'LinkedIn');
+
+    expect(result.enriched).toBe(1);
+    expect(jobService.saveJobs).toHaveBeenCalledTimes(1);
+
+    const savedJobs = jobService.saveJobs.mock.calls[0][0];
+    expect(savedJobs[0].type).toBe('FULL_TIME');
   });
 
   it('rejects real LinkedIn authwall descriptions when enrichment fails', async () => {
