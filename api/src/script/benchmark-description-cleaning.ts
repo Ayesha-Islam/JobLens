@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 import { performance } from 'node:perf_hooks';
-import { cleanDescription } from '../services/job.processor';
+import { cleanDescription } from '../pipeline/description';
 
 const messyHtml = `
   <div class="description" style="color:#333">
@@ -50,10 +50,10 @@ const samples = [
     TypeScript, Node.js, SQL, testing, and clear written communication.
   `,
   messyHtml,
-  Array.from({ length: 40 }, () => messyHtml).join('\n'), // large input
+  Array.from({ length: 40 }, () => messyHtml).join('\n'), 
 ];
 
-const iterationsPerRound = 6_000; // multiple of samples.length so the mix is even
+const iterationsPerRound = 6_000; 
 const measuredRounds = 8;
 
 function runRound(iterations: number): { elapsedMs: number; checksum: number } {
@@ -67,7 +67,7 @@ function runRound(iterations: number): { elapsedMs: number; checksum: number } {
   return { elapsedMs: performance.now() - start, checksum };
 }
 
-// Warm up the JIT before collecting timings.
+
 runRound(1_200);
 
 const rounds = Array.from({ length: measuredRounds }, () =>
@@ -78,7 +78,7 @@ if (new Set(rounds.map((round) => round.checksum)).size !== 1) {
   throw new Error('cleanDescription is non-deterministic: checksums differ between rounds');
 }
 
-// Hash of the actual cleaned output (computed once, outside the timed loop).
+
 const outputHash = createHash('sha256')
   .update(samples.map((sample) => cleanDescription(sample)).join('\u0000'))
   .digest('hex')

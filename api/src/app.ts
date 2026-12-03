@@ -6,9 +6,11 @@ import compression from 'compression';
 import container from './container';
 import chalk from 'chalk';
 import { createRoutes } from './routes';
+import { globalLimiter } from './middleware/rate-limit';
 
 const app: Express = express();
 
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({
   origin: process.env.NODE_ENV === 'development'
@@ -17,8 +19,9 @@ app.use(cors({
   credentials: true,
 }));
 app.use(compression());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+app.use(globalLimiter);
 
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));

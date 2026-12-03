@@ -359,8 +359,25 @@ export class AuthController {
         .update(token)
         .digest('hex');
 
+
+      const authTicket = crypto.randomBytes(32).toString('hex');
+
+      const hashedAuthTicket = crypto
+        .createHash('sha256')
+        .update(authTicket)
+        .digest('hex');
+
       const now = new Date();
+
+
+      const authTicketExpires = new Date(
+        now.getTime() + 2 * 60 * 1000
+      );
+
       const hashedPassword = await bcrypt.hash(password, 10);
+
+
+
       const result = await this.db.user.updateMany({
         where: {
           passwordResetToken: hashedResetToken,
@@ -375,8 +392,8 @@ export class AuthController {
           password: hashedPassword,
           passwordResetToken: null,
           passwordResetExpires: null,
-          authTicket: null,
-          authTicketExpires: null,
+          authTicket: hashedAuthTicket,
+          authTicketExpires,
         },
       });
 
@@ -389,7 +406,8 @@ export class AuthController {
 
       return res.status(200).json({
         success: true,
-        message: 'Your password has been reset successfully. You can now sign in.',
+        message: 'Password reset successfully.',
+        ticket: authTicket,
       });
 
     } catch (error) {

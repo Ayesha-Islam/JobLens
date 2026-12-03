@@ -18,6 +18,11 @@ vi.mock('jsonwebtoken', () => ({
     },
 }));
 
+vi.mock('../../src/services/email.service', () => ({
+    sendVerificationEmail: vi.fn().mockResolvedValue(undefined),
+    sendPasswordResetEmail: vi.fn().mockResolvedValue(undefined),
+}));
+
 function createRes() {
     return {
         status: vi.fn().mockReturnThis(),
@@ -145,23 +150,19 @@ describe('AuthController', () => {
 
         expect(bcrypt.hash).toHaveBeenCalledWith('password123', 10);
         expect(db.user.create).toHaveBeenCalledWith({
-            data: {
+            data: expect.objectContaining({
                 email: 'ayesha@example.com',
                 password: 'hashed_password',
                 name: 'Ayesha Islam',
-            },
-            select: {
-                id: true,
-                email: true,
-                name: true,
-                createdAt: true,
-            },
+                verificationToken: expect.any(String),
+                verificationExpires: expect.any(Date),
+            }),
         });
 
         expect(res.status).toHaveBeenCalledWith(201);
         expect(res.json).toHaveBeenCalledWith({
             success: true,
-            data: createdUser,
+            message: 'Registration successful. Please check your email to verify your account.',
         });
     });
 
@@ -291,6 +292,7 @@ describe('AuthController', () => {
             email: 'ayesha@example.com',
             password: 'hashed_password',
             name: 'Ayesha Islam',
+            emailVerified: new Date('2026-06-22T00:00:00.000Z'),
         };
 
         db.user.findUnique.mockResolvedValue(user);

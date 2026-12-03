@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { JobService } from '../services/job.svc';
 import { JobFilters, JobType, ApiResponse, PaginatedResponse, Job } from '../types';
+import { parsePagination } from '../lib/pagination';
 import chalk from 'chalk';
 
 export class JobController {
@@ -8,8 +9,7 @@ export class JobController {
 
   async getJobs(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 20;
+      const { page, limit } = parsePagination(req.query.page, req.query.limit);
 
       const filters: JobFilters = {};
 
@@ -83,7 +83,8 @@ export class JobController {
 
   async searchJobs(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { q, page = 1, limit = 20 } = req.query;
+      const { q } = req.query;
+      const { page, limit } = parsePagination(req.query.page, req.query.limit);
 
       if (!q || typeof q !== 'string') {
         res.status(400).json({
@@ -99,8 +100,8 @@ export class JobController {
       };
 
       const result = await this.jobService.getJobs(
-        parseInt(page as string),
-        parseInt(limit as string),
+        page,
+        limit,
         filters
       );
 

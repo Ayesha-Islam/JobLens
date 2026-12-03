@@ -5,7 +5,7 @@ const scraperManagerMock = vi.hoisted(() => ({
     runOne: vi.fn(),
 }));
 
-vi.mock('src/scrape', () => {
+vi.mock('src/scrapers/manager', () => {
     return {
         ScraperManager: vi.fn(function MockScraperManager() {
             return scraperManagerMock;
@@ -73,6 +73,7 @@ describe('AdminController', () => {
             },
             jobService: {
                 invalidateCaches: vi.fn(),
+                deactivateStaleJobs: vi.fn().mockResolvedValue(0),
             },
             db: {
                 scrapeLog: {

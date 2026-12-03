@@ -4,6 +4,12 @@ import { db } from '../lib/prisma';
 import { requireAdmin, requireAuth } from '../middleware/auth.middleware';
 import { SavedJobController } from '../controllers/saved-job.controller';
 import { SavedJobService } from '../services/saved-job.service';
+import {
+  exchangeTicketLimiter,
+  forgotPasswordLimiter,
+  loginLimiter,
+  registerLimiter,
+} from '../middleware/rate-limit';
 
 export function createRoutes(container: Container): Router {
   const router = Router();
@@ -63,11 +69,11 @@ export function createRoutes(container: Container): Router {
     });
   });
 
-  router.post(`${API_V1}/auth/register`, authController.register.bind(authController));
-  router.post(`${API_V1}/auth/login`, authController.login.bind(authController));
-  router.post(`${API_V1}/auth/forgot-password`, authController.requestPasswordReset.bind(authController));
+  router.post(`${API_V1}/auth/register`, registerLimiter, authController.register.bind(authController));
+  router.post(`${API_V1}/auth/login`, loginLimiter, authController.login.bind(authController));
+  router.post(`${API_V1}/auth/forgot-password`, forgotPasswordLimiter, authController.requestPasswordReset.bind(authController));
   router.post(`${API_V1}/auth/reset-password`, authController.resetPassword.bind(authController));
-  router.post(`${API_V1}/auth/exchange-ticket`, authController.exchangeAuthTicket.bind(authController));
+  router.post(`${API_V1}/auth/exchange-ticket`, exchangeTicketLimiter, authController.exchangeAuthTicket.bind(authController));
   router.get(`${API_V1}/auth/verify-email`, authController.verifyEmail.bind(authController));
   router.get(`${API_V1}/auth/me`, requireAuth, authController.me.bind(authController));
 

@@ -173,6 +173,10 @@ function createContainer() {
             register: vi.fn(),
             login: vi.fn(),
             me: vi.fn(),
+            verifyEmail: vi.fn(),
+            requestPasswordReset: vi.fn(),
+            resetPassword: vi.fn(),
+            exchangeAuthTicket: vi.fn(),
         },
     };
 }

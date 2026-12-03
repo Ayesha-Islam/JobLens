@@ -86,6 +86,26 @@ describe('JobController', () => {
         });
     });
 
+    it('GET jobs caps limit and normalizes invalid page', async () => {
+        jobService.getJobs.mockResolvedValue({
+            data: [],
+            pagination: { page: 1, limit: 100, total: 0, totalPages: 0 },
+        });
+
+        const req: any = {
+            query: {
+                page: '-3',
+                limit: '100000',
+            },
+        };
+
+        await controller.getJobs(req, res as any, next);
+
+        expect(jobService.getJobs).toHaveBeenCalledWith(1, 100, {
+            sortBy: 'recent',
+        });
+    });
+
     it('GET jobs invalid sortBy falls back to recent', async () => {
         jobService.getJobs.mockResolvedValue({
             data: [],

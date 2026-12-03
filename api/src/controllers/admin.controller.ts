@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { Container } from '../container';
 import chalk from 'chalk';
 import { ApiResponse } from '../types';
-import { ScraperManager } from '../scrape';
+import { ScraperManager } from '../scrapers/manager';
 
 export class AdminController {
   constructor(private container: Container) { }
@@ -35,6 +35,8 @@ export class AdminController {
         totalDuplicates: results.reduce((sum, r) => sum + r.jobsDuplicate, 0),
         failed: results.filter(r => r.status === 'FAILED').length,
       };
+
+      await this.container.jobService.deactivateStaleJobs();
 
       res.json({
         success: true,
