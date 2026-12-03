@@ -27,7 +27,7 @@ path had drifted into constructing its own incomplete dependencies.
 
 The standalone scraper now imports the configured application container and
 passes that container to `JobService`. `api/src/config.ts` constructs the shared
-pool from the same `DATABASE_URL`, and `api/src/scrape.ts` performs an explicit
+pool from the same `DATABASE_URL`, and `api/src/cli/scrape.ts` performs an explicit
 database connection check before provider work begins.
 
 The operational checks are now separate:
@@ -44,8 +44,9 @@ persist through PostgreSQL.
 
 ## Evidence in the current tree
 
-- `api/src/scrape.ts` imports `container` and passes it to `JobService`.
+- `api/src/cli/scrape.ts` imports `container` and passes it to `JobService`.
 - `api/src/services/job.svc.ts` reads both `container.db` and `container.pool`.
+- `api/src/repositories/job.repository.ts` owns persistence writes.
 - `api/src/config.ts` creates the shared `pg.Pool` from `DATABASE_URL`.
 - `api/tests/unit/job.svc.test.ts` exercises the service with explicit database
   collaborators.

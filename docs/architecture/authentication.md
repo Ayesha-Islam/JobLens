@@ -104,9 +104,10 @@ Do not commit real values. Copy the supplied `.env.example` files and replace ev
 ## Known limitations
 
 - Credentials authentication has no refresh-token flow.
-- Email verification, password reset, multi-factor authentication, and account lockout are not implemented.
+- Email verification and password reset are implemented. Multi-factor authentication and account lockout are not implemented.
+- Backend JWTs are not revoked when a password changes; a stolen token remains usable until it expires.
 - Administrative authorization uses configuration rather than a persisted role model.
-- API rate limiting is not implemented.
+- Auth endpoints use in-process rate limiting; distributed rate limiting is not implemented.
 - Changing `ADMIN_EMAILS` affects new requests immediately, but existing JWTs remain valid for authentication until expiry.
 
 ## Related documentation

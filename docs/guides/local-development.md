@@ -54,8 +54,8 @@ npm run dev
 ```
 
 Replace the example `NEXTAUTH_SECRET` first. The frontend runs at
-`http://localhost:3000` and calls the API at the URL in
-`NEXT_PUBLIC_API_URL`.
+`http://localhost:3000`, calls its own `/api/v1` path, and Next.js proxies that
+to `INTERNAL_API_URL` (`http://localhost:3001/api/v1` by default in development).
 
 ### 3. Verify the stack
 
@@ -80,9 +80,8 @@ Replace all placeholder passwords and secrets, then run:
 docker compose up --build
 ```
 
-Compose passes `DATABASE_URL` to the API. The bundled local PostgreSQL service
-is opt-in and can be started separately with
-`docker compose --profile local-db up -d postgres`.
+Compose builds the API and frontend. PostgreSQL and Redis must be provided
+separately; the Compose file does not start database or cache services.
 
 Useful lifecycle commands:
 
@@ -92,8 +91,8 @@ docker compose logs -f api
 docker compose down
 ```
 
-`docker compose down -v` also deletes the named PostgreSQL and Redis volumes.
-Use it only when you intend to discard local data.
+`docker compose down` removes the containers. PostgreSQL and Redis data live in
+services you manage outside this Compose file.
 
 Compose requires `JWT_SECRET`, `AUTH_SECRET`, and `ADMIN_EMAILS`; configuration
 fails early when they are absent.
@@ -149,6 +148,8 @@ npm run build
 
 cd ../frontend
 npm run type-check
+npm run lint
+npm test
 npm run build
 ```
 
@@ -163,7 +164,7 @@ For focused investigation and live provider checks, see
 | Prisma cannot connect | `DATABASE_URL`, PostgreSQL port, and database existence |
 | Admin route returns `403` | Token email exactly matches an `ADMIN_EMAILS` entry |
 | Frontend auth fails | `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and API URLs |
-| API exits while connecting to cache | Start Redis and verify `REDIS_URL` or `REDIS_HOST`/`REDIS_PORT` |
+| API exits while connecting to cache | Start Redis and verify `REDIS_URL` |
 | Cache disconnects after startup | Reads should miss safely and fall back to PostgreSQL; inspect Redis health before relying on cache metrics |
 | Browser scraper fails in Docker | Chromium executable path and container memory |
 

@@ -1,17 +1,19 @@
 # Verification evidence
 
 This page separates measured or repository-backed evidence from architectural
-intent. It is a snapshot of the reviewed working tree on 18 August 2026, not a
+intent. It is a snapshot of the reviewed working tree on 29 November 2026, not a
 service-level guarantee.
 
 ## Automated verification
 
 | Check | Result | Command |
 |---|---:|---|
-| Backend test files | 17 passed | `cd api && npm test` |
-| Backend tests | 126 passed | `cd api && npm test` |
+| Backend test files | 23 passed | `cd api && npm test` |
+| Backend tests | 174 passed | `cd api && npm test` |
 | Backend TypeScript compiler check (`tsc --noEmit`) | Passed | `cd api && npm run build` |
 | Frontend TypeScript check | Passed | `cd frontend && npm run type-check` |
+| Frontend lint | Passed (0 errors) | `cd frontend && npm run lint` |
+| Frontend tests | 2 passed | `cd frontend && npm test` |
 | Frontend production build | Passed | `cd frontend && npm run build` |
 | Documentation links | 21 files checked; no broken relative links | Local link checker |
 

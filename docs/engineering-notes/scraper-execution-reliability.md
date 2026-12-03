@@ -20,7 +20,8 @@ Browser pages and browser instances are closed in `finally` paths. CLI shutdown
 also disconnects database and cache clients.
 
 The daily scheduler adds an in-memory `isRunning` guard. The admin controller
-uses `runOne()` when a source is supplied and `runAll()` otherwise. Admin routes
+uses `runOne()` when a source is supplied and `runAll()` otherwise, but it does
+not yet share the scheduler's guard. Admin routes
 require authentication plus the `ADMIN_EMAILS` allowlist.
 
 ## Why this is stronger

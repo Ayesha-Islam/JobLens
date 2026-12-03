@@ -88,6 +88,8 @@ From `frontend/`:
 ```bash
 npm ci
 npm run type-check
+npm run lint
+npm test
 npm run build
 ```
 

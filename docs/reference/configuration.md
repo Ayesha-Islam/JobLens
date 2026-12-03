@@ -51,10 +51,7 @@ ADMIN_EMAILS=ayesha@example.com,second-admin@example.com
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `REDIS_URL` | No | — | Complete Redis connection URI. Takes precedence over host/port settings. A reachable Redis service is required by API startup. |
-| `REDIS_HOST` | No | `localhost` | Redis hostname when `REDIS_URL` is absent. |
-| `REDIS_PORT` | No | `6379` | Redis port when `REDIS_URL` is absent. |
-| `REDIS_PASSWORD` | No | — | Redis password when authentication is enabled. |
+| `REDIS_URL` | No | — | Complete Redis connection URI. A reachable Redis service is required by API startup. |
 
 The API requires Redis during container startup. After startup, job read
 operations fall back to PostgreSQL and cache writes become no-ops when Redis is
@@ -84,8 +81,8 @@ continues with PostgreSQL.
 | --- | --- | --- | --- |
 | `NEXTAUTH_SECRET` | Yes | None | Signs the frontend NextAuth JWT session. |
 | `NEXTAUTH_URL` | Recommended | Framework-derived | Public frontend URL. Use `http://localhost:3000` locally. |
-| `NEXT_PUBLIC_API_URL` | Yes for deployment | `http://localhost:3001/api/v1` | Browser-visible API base URL. |
-| `INTERNAL_API_URL` | Yes in containers/SSR | `http://api:3001/api/v1` | Server-side API base URL. |
+| `INTERNAL_API_URL` | Yes in containers | `http://api:3001/api/v1` | Server-side API target used by the Next.js `/api/v1` proxy. Use `http://localhost:3001/api/v1` for local development. |
+| `API_PROXY_TARGET` | No | Derived from `INTERNAL_API_URL` | Explicit override for the Next.js proxy target. |
 | `NODE_ENV` | No | `development` | Frontend runtime mode. |
 | `PORT` | No | `3000` | Next.js port. |
 

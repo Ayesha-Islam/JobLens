@@ -15,6 +15,7 @@ The documentation is organized by reader need. Start with the case study for the
 ## Architecture
 
 - [Architecture overview](architecture/overview.md)
+- [Module boundaries](architecture/module-boundaries.md)
 - [Ingestion and data quality](architecture/ingestion-and-data-quality.md)
 - [Search and caching](architecture/search-and-caching.md)
 - [Authentication](architecture/authentication.md)

@@ -10,7 +10,8 @@ Redis:
   still requires a successful Redis connection before listening for requests.
 
 The system is best understood as a data-quality pipeline rather than a set of
-independent web crawlers.
+independent web crawlers. See [Module boundaries](module-boundaries.md) for the
+directory layout and enforced dependency rules.
 
 ```mermaid
 flowchart TD
@@ -28,9 +29,9 @@ flowchart TD
 
 | Boundary | Responsibility | Important paths |
 |---|---|---|
-| Scraping | Fetch and parse source-specific listings | `api/src/scrape.ts` |
-| Processing | Validate, normalize, enrich, and measure job quality | `api/src/services/job.processor.ts` |
-| Persistence | Apply the stable business key and write jobs | `api/src/services/job.svc.ts`, `api/prisma/schema.prisma` |
+| Scraping | Fetch and parse source-specific listings | `api/src/scrapers/` |
+| Processing | Validate, normalize, enrich, and measure job quality | `api/src/pipeline/` |
+| Persistence | Apply the stable business key and write jobs | `api/src/repositories/`, `api/src/services/job.svc.ts`, `api/prisma/schema.prisma` |
 | Query API | Search, filter, paginate, and return job data | `api/src/controllers/`, `api/src/lib/job.sql.ts` |
 | Authentication | Issue and verify JWTs; protect user and admin actions | `api/src/controllers/auth.controller.ts`, `api/src/middleware/auth.middleware.ts` |
 | Web client | Render search, details, statistics, and saved jobs | `frontend/app/`, `frontend/lib/` |

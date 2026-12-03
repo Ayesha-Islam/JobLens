@@ -16,10 +16,11 @@ CAPTCHAs, or rate limits.
 
 ## 1. Study the current boundary
 
-Provider classes and orchestration currently live in `api/src/scrape.ts`.
+Provider classes live in `api/src/scrapers/sources/`, the shared base class in
+`api/src/scrapers/base.ts`, and orchestration in `api/src/scrapers/manager.ts`.
 Existing adapters demonstrate both Cheerio-based HTTP extraction and Puppeteer
-browser extraction. Reuse the common job and result types rather than defining a
-parallel output shape.
+browser extraction. Reuse the common job and result types from
+`api/src/domain/` rather than defining a parallel output shape.
 
 A useful adapter returns:
 
@@ -36,10 +37,12 @@ The processor will validate and normalize these values.
 
 ## 2. Implement the smallest extractor
 
-Add a provider class in `api/src/scrape.ts` that follows the existing scraper
-contract. Keep selectors and pagination rules inside the class. Apply bounded
-timeouts and collect extraction errors in the scraper result instead of hiding
-them.
+Add a provider class in `api/src/scrapers/sources/<name>.ts` that follows the
+existing scraper contract. Keep selectors and pagination rules inside the class.
+Apply bounded timeouts and collect extraction errors in the scraper result
+instead of hiding them. Import shared mapping helpers from
+`api/src/scrapers/job-builder.ts` and HTTP helpers from
+`api/src/scrapers/http.ts`.
 
 Prefer:
 
@@ -51,8 +54,8 @@ Always release browser pages and other resources in `finally` paths.
 
 ## 3. Register the provider
 
-Add one `ScrapeJobConfig` entry in
-`ScraperManager.getScrapeJobs()`:
+Add one `ScrapeJobConfig` entry in `ScraperManager.getScrapeJobs()` inside
+`api/src/scrapers/manager.ts`:
 
 ```ts
 {

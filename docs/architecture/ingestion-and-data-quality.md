@@ -22,10 +22,13 @@ flowchart TD
 
 The main implementation is split between:
 
-- `api/src/scrape.ts`: provider adapters, registration, and run orchestration.
-- `api/src/services/job.processor.ts`: validation, normalization, enrichment,
-  and processing metrics.
-- `api/src/services/job.svc.ts`: persistence behavior.
+- `api/src/domain/`: the shared job, scrape, and job-type contracts.
+- `api/src/scrapers/`: provider adapters, HTTP helpers, the source registry, and
+  `ScraperManager` run orchestration.
+- `api/src/pipeline/`: description cleaning, validation, eligibility, enrichment,
+  and the `JobProcessor` façade.
+- `api/src/repositories/`: Prisma persistence and record mapping.
+- `api/src/services/`: cache-aware use cases.
 - `api/prisma/schema.prisma`: database-level uniqueness.
 
 ## Provider adapters
@@ -36,8 +39,9 @@ run. NoDesk is behind `ENABLE_EXPERIMENTAL_SOURCES`; it is excluded by default
 because experimental sources should not silently become production
 dependencies.
 
-The provider boundary owns selectors, pagination rules, source naming, and
-source URLs. It should not redefine global identity or validation rules.
+Each adapter owns selectors, pagination rules, source naming, and source URLs.
+It should not redefine global identity, validation, salary parsing, or
+description-cleaning rules; those live in `api/src/pipeline/`.
 
 To add a source, follow [Adding a provider](../guides/adding-a-provider.md).
 
