@@ -1,9 +1,12 @@
 import { Job, ApiResponse, PaginatedResponse, Stats } from '@/types';
 
-const API_URL =
-  typeof window === 'undefined'
-    ? process.env.INTERNAL_API_URL!
-    : process.env.NEXT_PUBLIC_API_URL!;
+const SERVER_API_URL =
+  process.env.API_PROXY_TARGET ||
+  (process.env.NODE_ENV === 'development'
+    ? 'http://127.0.0.1:3001/api/v1'
+    : process.env.INTERNAL_API_URL || 'http://api:3001/api/v1');
+
+const API_URL = typeof window === 'undefined' ? SERVER_API_URL : '/api/v1';
 
 type LoginResponse = ApiResponse<{ id: string; email: string; name: string }> & {
   token: string;
@@ -242,5 +245,5 @@ export async function isJobSaved(
 }
 
 export async function checkHealth(): Promise<{ status: string; timestamp: string }> {
-  return fetchAPI('../../health');
+  return fetchAPI('health');
 }

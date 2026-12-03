@@ -16,7 +16,7 @@ export interface Job {
   postedAt?: Date | string;
 }
 
-export type JobType = 'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'INTERNSHIP';
+export type JobType = 'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'INTERNSHIP' | 'FREELANCE' | 'UNKNOWN';
 
 export interface ApiResponse<T> {
   success: boolean;

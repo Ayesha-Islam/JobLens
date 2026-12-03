@@ -17,7 +17,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       async authorize(credentials) {
         try {
-          // Automatic sign-in using the temporary authentication ticket.
+
           if (credentials?.ticket) {
             const response = await exchangeAuthTicket(
               credentials.ticket as string
@@ -35,7 +35,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             return null;
           }
 
-          // Normal sign-in using email and password.
+
           if (!credentials?.email || !credentials?.password) {
             return null;
           }
@@ -103,7 +103,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
   session: {
     strategy: 'jwt',
-    // Keep the frontend session aligned with the backend JWT embedded in it.
+
     maxAge: 24 * 60 * 60,
   },
 

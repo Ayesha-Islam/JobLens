@@ -370,6 +370,8 @@ function formatJobType(type: string): string {
     PART_TIME: "Part-time",
     CONTRACT: "Contract",
     INTERNSHIP: "Internship",
+    FREELANCE: "Freelance",
+    UNKNOWN: "Not specified",
   };
 
   return typeMap[type] || type;

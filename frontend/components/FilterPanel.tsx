@@ -41,6 +41,8 @@ const JOB_TYPES: { value: JobType; label: string }[] = [
   { value: 'PART_TIME', label: 'Part-time' },
   { value: 'CONTRACT', label: 'Contract' },
   { value: 'INTERNSHIP', label: 'Internship' },
+  { value: 'FREELANCE', label: 'Freelance' },
+  { value: 'UNKNOWN', label: 'Not specified' },
 ];
 
 const EMPTY_FILTERS: FilterOptions = {

@@ -153,7 +153,7 @@ export default function Navbar({
                   sideOffset={10}
                   className="w-60 p-0 overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
                 >
-                  {/* user header */}
+                  {}
                   <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
                     <Avatar className="h-9 w-9 flex-shrink-0">
                       <AvatarImage src={session.user?.image || ""} />
@@ -229,7 +229,7 @@ export default function Navbar({
           </div>
         </div>
       </nav >
-      {/* Mobile Bottom Navigation */}
+      {}
       < div className="lg:hidden fixed inset-x-0 bottom-0 z-[60] border-t border-border bg-background/95 backdrop-blur-lg" >
         <div className="grid grid-cols-3 h-16 max-w-lg mx-auto">
           <Link
@@ -281,7 +281,7 @@ const ListItem = React.forwardRef<
     <NavigationMenuLink asChild>
       <Link
         href={href!}
-        ref={ref as any}
+        ref={ref as React.Ref<HTMLAnchorElement>}
         className={cn(
           "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
           className

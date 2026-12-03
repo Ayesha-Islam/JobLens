@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Job } from "@/types";
 import { getJobById } from "@/lib/api";
@@ -20,6 +20,7 @@ import {
   Bookmark,
 } from "lucide-react";
 import { formatJobType, formatRelativeTime } from "@/lib/utils";
+import { safeHttpUrl } from "@/lib/url";
 import Link from "next/link";
 
 export default function JobDetailsPage() {
@@ -30,13 +31,7 @@ export default function JobDetailsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (jobId) {
-      fetchJobDetails();
-    }
-  }, [jobId]);
-
-  const fetchJobDetails = async () => {
+  const fetchJobDetails = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
@@ -54,7 +49,13 @@ export default function JobDetailsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [jobId]);
+
+  useEffect(() => {
+    if (jobId) {
+      fetchJobDetails();
+    }
+  }, [jobId, fetchJobDetails]);
 
   if (isLoading) {
     return <JobDetailsSkeleton />;
@@ -85,6 +86,8 @@ export default function JobDetailsPage() {
       </div>
     );
   }
+
+  const applyUrl = safeHttpUrl(job.url);
 
   return (
     <div className="min-h-screen bg-background">
@@ -185,12 +188,9 @@ export default function JobDetailsPage() {
               </CardHeader>
               <CardContent>
                 {job.description ? (
-                  <div className="prose prose-sm max-w-none">
-                    <div
-                      className="text-card-foreground whitespace-pre-wrap leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: job.description }}
-                    />
-                  </div>
+                  <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                    {job.description}
+                  </p>
                 ) : (
                   <p className="text-muted-foreground italic">
                     No description available for this job.
@@ -203,17 +203,24 @@ export default function JobDetailsPage() {
           <div className="space-y-6">
             <Card className="sticky top-6">
               <CardContent className="pt-6">
-                <a
-                  href={job.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
-                >
-                  <Button className="w-full gap-2" size="lg">
-                    Apply Now
+                {applyUrl ? (
+                  <a
+                    href={applyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block"
+                  >
+                    <Button className="w-full gap-2" size="lg">
+                      Apply Now
+                      <ExternalLink className="w-4 h-4" />
+                    </Button>
+                  </a>
+                ) : (
+                  <Button className="w-full gap-2" size="lg" disabled>
+                    Link unavailable
                     <ExternalLink className="w-4 h-4" />
                   </Button>
-                </a>
+                )}
 
                 <p className="text-xs text-muted-foreground text-center mt-3">
                   You will be redirected to the original job posting

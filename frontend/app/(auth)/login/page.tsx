@@ -40,7 +40,7 @@ export default function LoginPage() {
                 router.push("/jobs");
                 router.refresh();
             }
-        } catch (error) {
+        } catch {
             setError("Something went wrong. Please try again.");
         } finally {
             setIsLoading(false);
@@ -132,7 +132,7 @@ export default function LoginPage() {
                         </Button>
 
                         <p className="text-sm text-center text-muted-foreground">
-                            Don't have an account?{" "}
+                            Don&apos;t have an account?{" "}
                             <Link
                                 href="/register"
                                 className="text-primary hover:underline font-medium"

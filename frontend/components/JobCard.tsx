@@ -1,38 +1,10 @@
 import { Bookmark, MapPin, Briefcase, DollarSign, Clock, Building2, Loader2 } from 'lucide-react';
 import { Job } from '@/types';
 import { formatJobType, formatRelativeTime } from '@/lib/utils';
+import { safeHttpUrl } from '@/lib/url';
 import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-
-function stripStaleHtml(raw: string | null | undefined): string {
-  if (!raw) return '';
-
-  return raw
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/?(p|div|section|article|ul|ol|li|h[1-6])[^>]*>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\r\n/g, '\n')
-    .replace(/[ \t]+/g, ' ')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
-function getDescriptionPreview(raw: string | null | undefined): string {
-  return stripStaleHtml(raw)
-    .replace(/^##\s+/gm, '')
-    .replace(/\n+/g, ' ')
-    .replace(/ +/g, ' ')
-    .trim();
-}
 
 function HighlightText({
   text,
@@ -99,8 +71,8 @@ export function JobCard({
   compact = false,
   searchTerms = [],
 }: JobCardProps) {
-  const descriptionPreview = getDescriptionPreview(job.description);
   const relativeTimeSource = job.postedAt || job.scrapedAt;
+  const applyUrl = safeHttpUrl(job.url);
 
   return (
     <Card
@@ -196,10 +168,10 @@ export function JobCard({
               )}
             </div>
 
-            {descriptionPreview && (
-              <p className="text-sm text-foreground line-clamp-2 leading-relaxed">
+            {job.description && (
+              <p className="text-sm text-foreground line-clamp-2 leading-relaxed whitespace-pre-line">
                 <HighlightText
-                  text={descriptionPreview}
+                  text={job.description}
                   searchTerms={searchTerms}
                 />
               </p>
@@ -217,13 +189,14 @@ export function JobCard({
               onClick={(e) => {
                 e.stopPropagation();
 
-                if (job.url) {
-                  window.open(job.url, '_blank', 'noopener,noreferrer');
+                if (applyUrl) {
+                  window.open(applyUrl, '_blank', 'noopener,noreferrer');
                 }
               }}
+              disabled={!applyUrl}
               className="w-full bg-background text-foreground hover:bg-popover hover:bg-primary hover:text-primary-foreground transition-colors"
             >
-              Quick Apply
+              {applyUrl ? 'Quick Apply' : 'Link unavailable'}
             </Button>
           </CardFooter>
         </>

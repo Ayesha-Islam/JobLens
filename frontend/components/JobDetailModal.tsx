@@ -24,50 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
-
-type DescriptionBlock =
-  | { type: 'heading'; text: string }
-  | { type: 'paragraph'; text: string };
-
-function stripStaleHtml(raw: string | null | undefined): string {
-  if (!raw) return '';
-
-  return raw
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/?(p|div|section|article|ul|ol|li|h[1-6])[^>]*>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\r\n/g, '\n')
-    .replace(/[ \t]+/g, ' ')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
-function getDescriptionBlocks(
-  raw: string | null | undefined
-): DescriptionBlock[] {
-  return stripStaleHtml(raw)
-    .split(/\n{2,}/)
-    .map(block => block.trim())
-    .filter(Boolean)
-    .map(block => {
-      if (block.startsWith('## ')) {
-        return {
-          type: 'heading',
-          text: block.replace(/^##\s+/, '').trim(),
-        };
-      }
-
-      return { type: 'paragraph', text: block };
-    });
-}
+import { safeHttpUrl } from '@/lib/url';
 
 interface JobDetailModalProps {
   job: Job;
@@ -86,7 +43,7 @@ export function JobDetailModal({
   onSave,
   onClose,
 }: JobDetailModalProps) {
-  const descriptionBlocks = getDescriptionBlocks(job.description);
+  const applyUrl = safeHttpUrl(job.url);
   const relativeTimeSource = job.postedAt || job.scrapedAt;
 
   return (
@@ -255,30 +212,14 @@ export function JobDetailModal({
               )}
             </div>
             <Separator />
-            {descriptionBlocks.length > 0 ? (
+            {job.description ? (
               <div>
                 <h3 className="font-bold text-lg mb-3 text-muted-foreground">
                   Job Description
                 </h3>
-                <div className="space-y-4">
-                  {descriptionBlocks.map((block, index) =>
-                    block.type === 'heading' ? (
-                      <h4
-                        key={index}
-                        className="text-foreground font-semibold text-base mt-5 first:mt-0"
-                      >
-                        {block.text}
-                      </h4>
-                    ) : (
-                      <p
-                        key={index}
-                        className="text-foreground leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
-                      >
-                        {block.text}
-                      </p>
-                    )
-                  )}
-                </div>
+                <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                  {job.description}
+                </p>
               </div>
             ) : (
               <div className="text-center py-8">
@@ -290,21 +231,28 @@ export function JobDetailModal({
           </div>
         </ScrollArea>
         <div className="p-6 pt-2 shrink-0">
-          <Button
-            asChild
-            className="w-full bg-card hover:bg-primary text-foreground hover:text-background"
-            size="lg"
-          >
-            <a
-              href={job.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2"
+          {applyUrl ? (
+            <Button
+              asChild
+              className="w-full bg-card hover:bg-primary text-foreground hover:text-background"
+              size="lg"
             >
-              Apply Now
+              <a
+                href={applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2"
+              >
+                Apply Now
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </Button>
+          ) : (
+            <Button className="w-full" size="lg" disabled>
+              Link unavailable
               <ExternalLink className="w-4 h-4" />
-            </a>
-          </Button>
+            </Button>
+          )}
         </div>
       </DialogContent>
     </Dialog>

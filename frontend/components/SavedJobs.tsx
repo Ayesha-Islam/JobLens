@@ -17,7 +17,7 @@ export function SavedJobs({ jobs, savedJobs, onNavigateToBrowse, onUnsaveJob }: 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 
-  // Filter jobs by search query
+
   const filteredJobs = jobs.filter(job => {
     if (!searchQuery) return true;
     const query = searchQuery.toLowerCase();
@@ -87,7 +87,7 @@ export function SavedJobs({ jobs, savedJobs, onNavigateToBrowse, onUnsaveJob }: 
             </div>
             <h2 className="text-2xl font-bold mb-3 text-foreground">No Saved Jobs Yet</h2>
             <p className="text-muted-foreground mb-6">
-              Start browsing jobs and save the ones you're interested in!
+              Start browsing jobs and save the ones you&apos;re interested in!
             </p>
             <button
               onClick={onNavigateToBrowse}

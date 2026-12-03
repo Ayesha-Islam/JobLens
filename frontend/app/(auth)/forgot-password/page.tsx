@@ -55,7 +55,7 @@ export default function ForgotPasswordPage() {
 
                     <CardDescription>
                         Enter your registered email address. If an account
-                        exists, we'll send you a password reset link.
+                        exists, we&apos;ll send you a password reset link.
                     </CardDescription>
                 </CardHeader>
 

@@ -7,13 +7,15 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatJobType(
-  type: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP"
+  type: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP" | "FREELANCE" | "UNKNOWN"
 ): string {
   const typeMap: Record<string, string> = {
-    FULL_TIME: "FULL_TIME",
-    PART_TIME: "PART_TIME",
-    CONTRACT: "CONTRACT",
-    INTERNSHIP: "INTERNSHIP",
+    FULL_TIME: "Full-time",
+    PART_TIME: "Part-time",
+    CONTRACT: "Contract",
+    INTERNSHIP: "Internship",
+    FREELANCE: "Freelance",
+    UNKNOWN: "Not specified",
   };
 
   return typeMap[type] || type;
@@ -57,11 +59,13 @@ export function formatRelativeTime(date: Date | string): string {
   return `${diffInYears} ${diffInYears === 1 ? "year" : "years"} ago`;
 }
 
+
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
   delay: number = 500
 ): (...args: Parameters<T>) => void {
   let timeoutId: NodeJS.Timeout;
+
 
   return function (this: any, ...args: Parameters<T>) {
     clearTimeout(timeoutId);

@@ -35,7 +35,7 @@ export default function VerifyEmailPage() {
 
         async function verifyAndSignIn() {
             try {
-                // Step 1: Verify email and receive temporary authentication ticket.
+
                 const verificationResponse = await verifyEmail(token!);
 
                 if (!verificationResponse.success || !verificationResponse.ticket) {
@@ -44,7 +44,7 @@ export default function VerifyEmailPage() {
 
                 setMessage("Email verified. Signing you in...");
 
-                // Step 2: Exchange the ticket through NextAuth Credentials.
+
                 const result = await signIn("credentials", {
                     ticket: verificationResponse.ticket,
                     redirect: false,
@@ -54,7 +54,7 @@ export default function VerifyEmailPage() {
                     throw new Error("Email verified, but automatic sign-in failed. Please sign in manually.");
                 }
 
-                // Step 3: Establish authenticated navigation.
+
                 setStatus("success");
                 setMessage("Email verified successfully. Redirecting to your jobs...");
 

@@ -82,7 +82,7 @@ export default function RegisterPage() {
                 {success ? (
                     <>
                         <CardContent className="text-sm text-muted-foreground">
-                            Verify your email within 15 minutes to activate your account. Check your Spam folder if you don't see the email.
+                            Verify your email within 15 minutes to activate your account. Check your Spam folder if you don&apos;t see the email.
                         </CardContent>
                         <CardFooter>
                             <Button asChild className="w-full">

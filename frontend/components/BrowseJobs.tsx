@@ -66,9 +66,9 @@ export function BrowseJobs({
   const [totalJobs, setTotalJobs] = useState(
     initialTotalJobs ?? (initialJobs?.length || 0)
   );
-  // Prevent the initial render from triggering an unnecessary debounce request.
+
   const isInitialSearchRender = useRef(true);
-  // Prevent duplicate requests when applying or clearing drawer filters.
+
   const skipNextDebounce = useRef(false);
   const fetchFilteredJobs = async (
     page: number = 1,
@@ -100,7 +100,7 @@ export function BrowseJobs({
       setLoading(false);
     }
   };
-  // Initialize jobs and pagination.
+
   useEffect(() => {
     if (initialJobs && initialJobs.length > 0) {
       setJobs(initialJobs);
@@ -119,7 +119,7 @@ export function BrowseJobs({
     initialPage,
     initialTotalPages
   ]);
-  // Debounce search and location changes.
+
   useEffect(() => {
     if (isInitialSearchRender.current) {
       isInitialSearchRender.current = false;

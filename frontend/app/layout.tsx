@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-// @ts-ignore Next.js processes global CSS imports at build time.
+
+
 import "./globals.css";
 import SessionProvider from "@/components/SessionProvider";
 import Footer from "@/components/Footer";

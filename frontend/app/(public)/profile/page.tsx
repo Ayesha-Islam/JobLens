@@ -144,7 +144,7 @@ export default function SettingsPage() {
             {pwInput("next")}
             {pwInput("confirm")}
             {passwords.next && passwords.confirm && passwords.next !== passwords.confirm && (
-              <p className="text-xs text-destructive">Passwords don't match</p>
+              <p className="text-xs text-destructive">Passwords don&apos;t match</p>
             )}
             <Button
               onClick={handleSavePassword}

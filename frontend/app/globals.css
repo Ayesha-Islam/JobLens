@@ -72,10 +72,10 @@
   }
 
  .dark {
-  --background: 0 0% 9%;               /* #171717 */
-  --foreground: 0 0% 98%;               /* #FAFAFA */
+  --background: 0 0% 9%;
+  --foreground: 0 0% 98%;
 
-  --card: 0 0% 13%;                     /* #212121 */
+  --card: 0 0% 13%;
   --card-foreground: 0 0% 98%;
 
   --popover: 0 0% 13%;
@@ -84,21 +84,21 @@
   --primary: 0 0% 98%;
   --primary-foreground: 0 0% 9%;
 
-  --secondary: 0 0% 16%;                /* #292929 */
+  --secondary: 0 0% 16%;
   --secondary-foreground: 0 0% 98%;
 
   --muted: 0 0% 16%;
-  --muted-foreground: 0 0% 70%;         /* #B3B3B3 */
+  --muted-foreground: 0 0% 70%;
 
-  --accent: 0 0% 19%;                   /* #303030 */
+  --accent: 0 0% 19%;
   --accent-foreground: 0 0% 98%;
 
   --destructive: 0 63% 31%;
   --destructive-foreground: 0 0% 98%;
 
-  --border: 0 0% 25%;                   /* #404040 */
+  --border: 0 0% 25%;
   --input: 0 0% 25%;
-  --ring: 0 0% 55%;                     /* #8C8C8C */
+  --ring: 0 0% 55%;
 }
 
 * {
@@ -108,7 +108,7 @@
 body {
   @apply bg-background text-foreground;
 }
- 
+
 }
 
 @layer utilities {
