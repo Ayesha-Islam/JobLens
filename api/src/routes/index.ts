@@ -4,6 +4,8 @@ import { db } from '../lib/prisma';
 import { requireAdmin, requireAuth } from '../middleware/auth.middleware';
 import { SavedJobController } from '../controllers/saved-job.controller';
 import { SavedJobService } from '../services/saved-job.service';
+import { ApplicationController } from '../controllers/application.controller';
+import { ApplicationService } from '../services/application.service';
 import {
   exchangeTicketLimiter,
   forgotPasswordLimiter,
@@ -24,6 +26,7 @@ export function createRoutes(container: Container): Router {
   } = container;
 
   const savedJobController = new SavedJobController(new SavedJobService(db));
+  const applicationController = new ApplicationController(new ApplicationService(db));
 
   router.get('/health', healthController.check.bind(healthController));
   router.get('/health/db', healthController.checkDatabase.bind(healthController));
@@ -48,6 +51,13 @@ export function createRoutes(container: Container): Router {
           check: `GET ${API_V1}/saved-jobs/check/:jobId`,
         },
         stats: `${API_V1}/stats`,
+        applications: {
+          list: `GET ${API_V1}/applications`,
+          create: `POST ${API_V1}/applications`,
+          check: `GET ${API_V1}/applications/check/:jobId`,
+          update: `PATCH ${API_V1}/applications/:id`,
+          remove: `DELETE ${API_V1}/applications/:id`,
+        },
         auth: {
           register: `POST ${API_V1}/auth/register`,
           login: `POST ${API_V1}/auth/login`,
@@ -85,6 +95,12 @@ export function createRoutes(container: Container): Router {
   router.get(`${API_V1}/saved-jobs`, requireAuth, savedJobController.getSavedJobs.bind(savedJobController));
   router.get(`${API_V1}/saved-jobs/check/:jobId`, requireAuth, savedJobController.isJobSaved.bind(savedJobController));
   router.delete(`${API_V1}/saved-jobs/:jobId`, requireAuth, savedJobController.removeSavedJob.bind(savedJobController));
+
+  router.post(`${API_V1}/applications`, requireAuth, applicationController.create.bind(applicationController));
+  router.get(`${API_V1}/applications`, requireAuth, applicationController.list.bind(applicationController));
+  router.get(`${API_V1}/applications/check/:jobId`, requireAuth, applicationController.check.bind(applicationController));
+  router.patch(`${API_V1}/applications/:id`, requireAuth, applicationController.update.bind(applicationController));
+  router.delete(`${API_V1}/applications/:id`, requireAuth, applicationController.remove.bind(applicationController));
 
   router.get(`${API_V1}/stats`, statsController.getStats.bind(statsController));
   router.get(`${API_V1}/stats/sources`, statsController.getStats.bind(statsController));

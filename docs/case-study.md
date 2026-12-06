@@ -144,13 +144,14 @@ states the limits of the included microbenchmark.
 | Implemented | Database-enforced deterministic deduplication | No fuzzy company/title resolution |
 | Implemented | Parameterized search, filtering, ordering, and pagination | Leading-wildcard `ILIKE`; no search benchmark |
 | Implemented | Redis cache-aside reads and invalidation | Broad invalidation uses `KEYS` |
-| Implemented | Registration, login, saved jobs, and admin allowlist | No refresh, password reset, MFA, or rate limiting |
+| Implemented | Registration, login, saved jobs, application tracking, and admin allowlist | No refresh, MFA, or account lockout |
+| Implemented | In-process API and auth rate limiting | Not shared across replicas |
 | Implemented | Daily process-local scheduler | No durable queue or distributed lock |
 | Experimental | NoDesk adapter | Disabled unless explicitly enabled |
 | Planned | Durable queued scraper execution | Not implemented |
 | Planned | Full-text or trigram-backed search | Not implemented |
 | Planned | Versioned or cursor-based cache invalidation | Not implemented |
-| Planned | Rate limiting and a token-refresh strategy | Not implemented |
+| Planned | Distributed rate limiting and a token-refresh strategy | Not implemented |
 
 ## Current outcome
 
@@ -159,7 +160,7 @@ states the limits of the included microbenchmark.
 - One shared processing path for normalization, filtering, enrichment, persistence, and metrics.
 - Database-enforced duplicate protection.
 - Per-source execution and data-quality summaries.
-- Cached filtered search and saved-job workflows.
+- Cached filtered search, saved-job workflows, and application tracking.
 - Protected administrative scraping and cache endpoints.
 
 ## Honest limitations
@@ -170,10 +171,12 @@ states the limits of the included microbenchmark.
 - The overlap guard is in-memory, not distributed.
 - Manual scraping is a long-running HTTP request.
 - Search uses leading-wildcard `ILIKE`.
-- Pagination values are parsed but not capped to safe maximums.
+- Pagination is capped at 100 rows and 10,000 pages.
 - Cache invalidation uses Redis `KEYS`.
-- There is no API rate limiting.
-- Authentication has no refresh-token, password-reset, or email-verification flow.
+- Rate limiting is in-process and not shared across replicas.
+- Authentication has no refresh-token, MFA, or account-lockout flow; password reset and email verification are implemented.
+- Backend JWTs are not revoked when a password changes.
+- Application tracking has no reminders, notifications, or pagination.
 - Provider terms, request policies, and `robots.txt` behavior must be reviewed before operating a scraper against any source.
 
 ## What this project demonstrates

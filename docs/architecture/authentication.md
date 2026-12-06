@@ -80,6 +80,11 @@ The following require a valid backend JWT:
 
 - `GET /api/v1/auth/me`
 - all `/api/v1/saved-jobs` endpoints
+- all `/api/v1/applications` endpoints
+
+Saved jobs and applications are scoped to the authenticated user's integer ID.
+Application updates and deletes use `(id, userId)` filters and return `404` for
+another user's record.
 
 ### Administrative endpoints
 

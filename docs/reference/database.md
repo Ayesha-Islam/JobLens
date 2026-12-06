@@ -11,10 +11,11 @@ PostgreSQL is the system of record. Prisma defines the schema in
 | `ScrapeLog` | One persisted provider-run outcome | UUID `id` |
 | `User` | Credentials-based application account | Integer `id`; unique `email` |
 | `SavedJob` | User-to-job bookmark relation | Integer `id`; unique user/job pair |
+| `JobApplication` | User-to-job application tracker relation | Integer `id`; unique user/job pair |
 
-The schema contains four models and two enums: `JobType` and `ScrapeStatus`.
-NextAuth's credentials flow uses the `User` record; there is no separate
-`Account` model in the current Prisma schema.
+The schema contains five models and three enums: `JobType`, `ScrapeStatus`, and
+`ApplicationStatus`. NextAuth's credentials flow uses the `User` record; there is
+no separate `Account` model in the current Prisma schema.
 
 ## `Job`
 
@@ -96,6 +97,25 @@ The table is mapped to `users`.
 delete. The composite uniqueness constraint on `(userId, jobId)` prevents a user
 from saving the same job twice. Both foreign keys are indexed.
 
+## `JobApplication`
+
+`JobApplication` joins an integer user ID to a UUID job ID and stores the
+application lifecycle. Both relations cascade on delete. The composite
+uniqueness constraint on `(userId, jobId)` prevents duplicate tracking.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `Int` | Auto-incrementing primary key |
+| `userId` | `Int` | Owner |
+| `jobId` | `String` | Tracked Job UUID |
+| `status` | `ApplicationStatus` | Defaults to `APPLIED` |
+| `appliedAt` | `DateTime` | Defaults to current time |
+| `notes` | `String?` | Plain text, capped by the API at 10,000 characters |
+| `createdAt` | `DateTime` | Defaults to current time |
+| `updatedAt` | `DateTime` | Updated on every status/note/date change |
+
+Indexes support per-user status filtering and recently updated ordering.
+
 ## Enums
 
 `JobType` values:
@@ -104,11 +124,22 @@ from saving the same job twice. Both foreign keys are indexed.
 - `PART_TIME`
 - `CONTRACT`
 - `INTERNSHIP`
+- `FREELANCE`
+- `UNKNOWN`
 
 `ScrapeStatus` values:
 
 - `SUCCESS`
 - `FAILED`
+
+`ApplicationStatus` values:
+
+- `APPLIED`
+- `SCREENING`
+- `INTERVIEW`
+- `OFFER`
+- `REJECTED`
+- `WITHDRAWN`
 
 ## Schema workflow
 

@@ -13,7 +13,12 @@ interface SavedJobsProps {
   onUnsaveJob: (jobId: string) => void;
 }
 
-export function SavedJobs({ jobs, savedJobs, onNavigateToBrowse, onUnsaveJob }: SavedJobsProps) {
+export function SavedJobs({
+  jobs,
+  savedJobs,
+  onNavigateToBrowse,
+  onUnsaveJob,
+}: SavedJobsProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 

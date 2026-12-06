@@ -1,19 +1,19 @@
 # Verification evidence
 
 This page separates measured or repository-backed evidence from architectural
-intent. It is a snapshot of the reviewed working tree on 29 November 2026, not a
+intent. It is a snapshot of the reviewed working tree on 4 December 2026, not a
 service-level guarantee.
 
 ## Automated verification
 
 | Check | Result | Command |
 |---|---:|---|
-| Backend test files | 23 passed | `cd api && npm test` |
-| Backend tests | 174 passed | `cd api && npm test` |
+| Backend test files | 27 passed | `cd api && npm test` |
+| Backend tests | 208 passed | `cd api && npm test` |
 | Backend TypeScript compiler check (`tsc --noEmit`) | Passed | `cd api && npm run build` |
 | Frontend TypeScript check | Passed | `cd frontend && npm run type-check` |
 | Frontend lint | Passed (0 errors) | `cd frontend && npm run lint` |
-| Frontend tests | 2 passed | `cd frontend && npm test` |
+| Frontend tests | 5 passed | `cd frontend && npm test` |
 | Frontend production build | Passed | `cd frontend && npm run build` |
 | Documentation links | 21 files checked; no broken relative links | Local link checker |
 
@@ -25,8 +25,14 @@ Current test files include:
 - [deduplication and persistence tests](https://github.com/Ayesha-Islam/JobLens/blob/main/api/tests/unit/job.svc.test.ts);
 - [SQL construction tests](https://github.com/Ayesha-Islam/JobLens/blob/main/api/tests/unit/job.sql.test.ts);
 - [scraper orchestration tests](https://github.com/Ayesha-Islam/JobLens/blob/main/api/tests/unit/scrape.test.ts);
+- [application service tests](https://github.com/Ayesha-Islam/JobLens/blob/main/api/tests/unit/application.service.test.ts);
+- [application controller tests](https://github.com/Ayesha-Islam/JobLens/blob/main/api/tests/unit/application.controller.test.ts);
+- [application API integration tests](https://github.com/Ayesha-Islam/JobLens/blob/main/api/tests/integration/applications.api.test.ts);
 - [API route integration tests](https://github.com/Ayesha-Islam/JobLens/blob/main/api/tests/integration/api.routes.test.ts);
 - [admin authorization integration tests](https://github.com/Ayesha-Islam/JobLens/blob/main/api/tests/integration/admin.api.test.ts).
+
+Frontend tests are in `frontend/test/` and currently cover URL safety and the
+application status/date helpers.
 
 These tests use mocks and fixtures. They verify application behavior, not the
 continued availability or markup stability of external providers.

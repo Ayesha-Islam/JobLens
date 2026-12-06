@@ -34,7 +34,7 @@ flowchart TD
 | Persistence | Apply the stable business key and write jobs | `api/src/repositories/`, `api/src/services/job.svc.ts`, `api/prisma/schema.prisma` |
 | Query API | Search, filter, paginate, and return job data | `api/src/controllers/`, `api/src/lib/job.sql.ts` |
 | Authentication | Issue and verify JWTs; protect user and admin actions | `api/src/controllers/auth.controller.ts`, `api/src/middleware/auth.middleware.ts` |
-| Web client | Render search, details, statistics, and saved jobs | `frontend/app/`, `frontend/lib/` |
+| Web client | Render search, details, statistics, saved jobs, and application tracking | `frontend/app/`, `frontend/lib/` |
 
 ## Ingestion path
 
@@ -54,8 +54,9 @@ See [Ingestion and data quality](ingestion-and-data-quality.md).
 ## Read path
 
 The API exposes public job, search, statistics, health, and authentication
-routes. Saved-job routes require a valid user token. Scraper administration
-requires both a valid token and membership in the `ADMIN_EMAILS` allowlist.
+routes. Saved-job and application-tracking routes require a valid user token.
+Scraper administration requires both a valid token and membership in the
+`ADMIN_EMAILS` allowlist.
 
 Search uses parameterized PostgreSQL queries because its optional filters,
 case-insensitive matching, ordering, and pagination are clearer as explicit SQL
@@ -64,16 +65,18 @@ entries with short TTLs. After a successful startup, cache read/write failures
 fall back to PostgreSQL or become no-ops. The current bootstrap is stricter:
 failure to establish the initial Redis connection stops the API.
 
-See [Search and caching](search-and-caching.md) and
+See [Search and caching](search-and-caching.md),
+[Application tracking](application-tracking.md), and
 [Authentication](authentication.md).
 
 ## Data model
 
-The schema has four models:
+The schema has five models:
 
 - `Job` for normalized listings.
 - `User` for accounts.
-- `SavedJob` for the user-to-job relation.
+- `SavedJob` for bookmarked jobs.
+- `JobApplication` for tracked applications and their status.
 - `ScrapeLog` for provider-run outcomes.
 
 The job uniqueness constraint covers normalized company, position, and

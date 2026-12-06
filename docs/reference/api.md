@@ -241,6 +241,71 @@ Returns SavedJob records with their related Job, ordered by `savedAt` descending
 }
 ```
 
+## Applications
+
+All application endpoints require a valid backend JWT. Applications are separate
+from saved jobs; saving and tracking are independent.
+
+Statuses: `APPLIED`, `SCREENING`, `INTERVIEW`, `OFFER`, `REJECTED`, `WITHDRAWN`.
+
+### `POST /applications`
+
+```json
+{
+  "jobId": "job-uuid",
+  "status": "APPLIED",
+  "appliedAt": "2026-12-04T12:00:00.000Z",
+  "notes": "Optional text"
+}
+```
+
+`status`, `appliedAt`, and `notes` are optional. New applications default to
+`APPLIED`. Returns `201` with the application and its related Job.
+
+Possible errors:
+
+- `404` when the Job does not exist;
+- `409` when the user already tracks the Job;
+- `400` for invalid status, date, or notes over 10,000 characters.
+
+### `GET /applications`
+
+Returns the authenticated user's applications ordered by `updatedAt`
+descending. Optional query parameters:
+
+- `status` — one application status;
+- `search` — case-insensitive company or position search.
+
+### `GET /applications/check/:jobId`
+
+```json
+{
+  "success": true,
+  "data": {
+    "tracked": true,
+    "status": "INTERVIEW"
+  }
+}
+```
+
+### `PATCH /applications/:id`
+
+Accepts any of `status`, `appliedAt`, and `notes`. Returns `404` when the record
+does not exist or belongs to another user.
+
+### `DELETE /applications/:id`
+
+Returns:
+
+```json
+{
+  "success": true,
+  "data": {
+    "removed": true
+  }
+}
+```
+
 ## Statistics
 
 ### `GET /stats`
@@ -305,11 +370,10 @@ Returns Redis keyspace hits, misses, hit rate, and the current key count.
 
 ## Current API limitations
 
-- No API rate limiting is implemented.
-- Pagination parameters are parsed but not yet bounded to safe maximum values.
 - Error messages are strings rather than structured error objects/codes.
 - Administrative scraping runs synchronously in the API process.
 - API versioning is expressed in the URL, but no compatibility policy is defined yet.
+- Application reminders and notifications are not implemented.
 
 ## Related documentation
 

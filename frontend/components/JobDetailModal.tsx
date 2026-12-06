@@ -230,7 +230,7 @@ export function JobDetailModal({
             )}
           </div>
         </ScrollArea>
-        <div className="p-6 pt-2 shrink-0">
+        <div className="p-6 pt-2 shrink-0 space-y-3">
           {applyUrl ? (
             <Button
               asChild

@@ -79,9 +79,7 @@ function JobsPageContent() {
         const response = await getSavedJobs(token);
 
         if (response.success && response.data) {
-          setSavedJobs(
-            new Set(response.data.map((job: Job) => job.id))
-          );
+          setSavedJobs(new Set(response.data.map((job: Job) => job.id)));
         }
       } catch (error) {
         console.error(error);

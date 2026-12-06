@@ -65,3 +65,36 @@ export interface SavedJob {
   job: Job;
   savedAt: Date | string;
 }
+
+export type ApplicationStatus =
+  | 'APPLIED'
+  | 'SCREENING'
+  | 'INTERVIEW'
+  | 'OFFER'
+  | 'REJECTED'
+  | 'WITHDRAWN';
+
+export interface JobApplication {
+  id: number;
+  userId: number;
+  jobId: string;
+  status: ApplicationStatus;
+  appliedAt: string;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  job: Job;
+}
+
+export interface CreateApplicationPayload {
+  jobId: string;
+  status?: ApplicationStatus;
+  appliedAt?: string;
+  notes?: string | null;
+}
+
+export interface UpdateApplicationPayload {
+  status?: ApplicationStatus;
+  appliedAt?: string;
+  notes?: string | null;
+}

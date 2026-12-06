@@ -26,8 +26,22 @@ Frontend:
 ```bash
 cd frontend
 npm run type-check
+npm run lint
+npm test
 npm run build
 ```
+
+## Application tracking checks
+
+Manual checks for the tracker:
+
+1. Sign in.
+2. Open `/applications` and add an application from the job search dialog.
+3. Change its status and verify the tab counts update.
+4. Edit the applied date and notes.
+5. Click the card and confirm the job-description modal opens.
+6. Delete the application and confirm it disappears.
+7. Confirm another account cannot read or modify the record.
 
 ## Debug by pipeline stage
 

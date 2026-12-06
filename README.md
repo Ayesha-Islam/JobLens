@@ -10,7 +10,8 @@
 - Aggregate listings from multiple job boards, APIs, and feeds.
 - Search job listings and view job details.
 - Normalize, validate, and deduplicate job records.
-- User accounts and saved jobs.
+- User accounts, saved jobs, and application tracking.
+- Track application status, applied date, and notes.
 - Job statistics and Redis caching.
 - Admin endpoints for manual scraping and operations.
 
@@ -54,7 +55,9 @@ Scraping runs daily at 02:00 in the process's local timezone and can also be tri
 
 ## Database and deduplication
 
-PostgreSQL stores `Job`, `User`, `SavedJob`, and `ScrapeLog` records. Jobs use normalized `companyKey`, `positionKey`, and `locationKey` values for identity, enforced by a composite unique constraint:
+PostgreSQL stores `Job`, `User`, `SavedJob`, `JobApplication`, and `ScrapeLog`
+records. Jobs use normalized `companyKey`, `positionKey`, and `locationKey`
+values for identity, enforced by a composite unique constraint:
 
 ```prisma
 @@unique([companyKey, positionKey, locationKey])
@@ -117,9 +120,9 @@ Docker Compose builds the API and frontend, but PostgreSQL and Redis must be pro
 
 ## Limitations and future improvements
 
-**Current limitations:** external source changes can break scrapers; scraping is sequential; scheduling is process-local; deduplication is not fuzzy; Redis invalidation uses `KEYS`; search scalability is unverified.
+**Current limitations:** external source changes can break scrapers; scraping is sequential; scheduling is process-local; deduplication is not fuzzy; Redis invalidation uses `KEYS`; rate limiting is in-process only; search scalability is unverified.
 
-**Future improvements:** durable queue workers, distributed scheduling, scalable cache invalidation, full-text search, rate limiting, stronger account security, and ingestion monitoring.
+**Future improvements:** durable queue workers, distributed scheduling, scalable cache invalidation, full-text search, distributed rate limiting, token revocation, stronger account security, and ingestion monitoring.
 
 ## Further documentation
 

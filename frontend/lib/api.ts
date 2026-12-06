@@ -1,4 +1,13 @@
-import { Job, ApiResponse, PaginatedResponse, Stats } from '@/types';
+import {
+  Job,
+  ApiResponse,
+  PaginatedResponse,
+  Stats,
+  ApplicationStatus,
+  JobApplication,
+  CreateApplicationPayload,
+  UpdateApplicationPayload,
+} from '@/types';
 
 const SERVER_API_URL =
   process.env.API_PROXY_TARGET ||
@@ -246,4 +255,60 @@ export async function isJobSaved(
 
 export async function checkHealth(): Promise<{ status: string; timestamp: string }> {
   return fetchAPI('health');
+}
+
+export async function getApplications(
+  token: string,
+  params?: { status?: ApplicationStatus; search?: string }
+): Promise<ApiResponse<JobApplication[]>> {
+  const searchParams = new URLSearchParams();
+  if (params?.status) searchParams.append('status', params.status);
+  if (params?.search?.trim()) searchParams.append('search', params.search.trim());
+
+  const query = searchParams.toString();
+  return fetchAPI(`applications${query ? `?${query}` : ''}`, {
+    headers: authHeaders(token),
+  });
+}
+
+export async function createApplication(
+  token: string,
+  payload: CreateApplicationPayload
+): Promise<ApiResponse<JobApplication>> {
+  return fetchAPI('applications', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateApplication(
+  token: string,
+  id: number,
+  payload: UpdateApplicationPayload
+): Promise<ApiResponse<JobApplication>> {
+  return fetchAPI(`applications/${id}`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteApplication(
+  token: string,
+  id: number
+): Promise<ApiResponse<{ removed: boolean }>> {
+  return fetchAPI(`applications/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(token),
+  });
+}
+
+export async function checkApplication(
+  token: string,
+  jobId: string
+): Promise<ApiResponse<{ tracked: boolean; status: ApplicationStatus | null }>> {
+  return fetchAPI(`applications/check/${jobId}`, {
+    headers: authHeaders(token),
+  });
 }

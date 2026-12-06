@@ -50,3 +50,16 @@ Keep new files focused; a source adapter should usually stay under 150 lines.
 3. Register the adapter in `api/src/scrapers/manager.ts`.
 4. Add a fixture-based test for the adapter.
 5. Run `npm test`, `npm run build`, and `npm run check:boundaries`.
+
+## User features
+
+Saved jobs and application tracking follow the same layering:
+
+- `api/src/services/application.service.ts` owns application use cases;
+- `api/src/controllers/application.controller.ts` translates HTTP;
+- `api/src/routes/index.ts` composes the authenticated routes;
+- `frontend/app/(public)/applications/` and
+  `frontend/components/applications/` own the tracker UI.
+
+Application queries always scope by `userId`. The tracker is separate from
+saved-job bookmarks; see [Application tracking](application-tracking.md).

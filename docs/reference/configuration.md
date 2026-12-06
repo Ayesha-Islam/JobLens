@@ -22,7 +22,7 @@ Replace every secret placeholder. Do not commit any populated `.env` file.
 | Variable | Description |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string used by the application and shared `pg` pool. Use Neon's pooled URL for application traffic. |
-| `DATABASE_URL_UNPOOLED` | Optional direct PostgreSQL connection string used by Prisma CLI operations such as migrations and Studio. |
+| `DATABASE_URL_UNPOOLED` | Optional direct PostgreSQL connection string used by Prisma CLI operations such as migrations and Studio. Falls back to `DATABASE_URL` when unset. |
 | `JWT_SECRET` | Signs and verifies 24-hour backend JWTs. Startup fails if it is missing. |
 
 ### Runtime and HTTP
@@ -46,6 +46,44 @@ Example:
 ```env
 ADMIN_EMAILS=ayesha@example.com,second-admin@example.com
 ```
+
+### Email
+
+Required for verification emails and password-reset links.
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `EMAIL_USER` | Yes | SMTP account user. Startup fails if missing. |
+| `EMAIL_APP_PASSWORD` | Yes | SMTP app password. Startup fails if missing. |
+| `EMAIL_FROM` | Yes | From address used in outgoing mail. Startup fails if missing. |
+
+The frontend URL used in those emails comes from `FRONTEND_URL`.
+
+### Scheduler
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `ENABLE_SCHEDULER` | No | `false` | Starts the daily `02:00` scraper schedule when set to `true`. |
+
+The scheduler runs inside the API process. It has an in-memory overlap guard,
+which is not shared across replicas.
+
+### Rate limiting
+
+Limits are in-process and keyed by client IP. They reset when the API restarts
+and are not shared between replicas.
+
+| Scope | Window | Limit |
+| --- | ---: | ---: |
+| Global API traffic | 15 min | 300 |
+| Login | 15 min | 10 |
+| Registration | 60 min | 5 |
+| Forgot password | 60 min | 5 |
+| Auth ticket exchange | 15 min | 20 |
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `RATE_LIMIT_DISABLED` | No | `false` | Bypasses all rate limiters. Intended for tests only. |
 
 ### Redis
 
@@ -72,6 +110,8 @@ continues with PostgreSQL.
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `ENABLE_EXPERIMENTAL_SOURCES` | No | `false` | Includes experimental sources such as NoDesk when set to `true`. |
+| `PUPPETEER_EXECUTABLE_PATH` | In containers | — | Chromium binary used by Puppeteer. Compose sets `/usr/bin/chromium`. |
+| `PUPPETEER_NO_SANDBOX` | No | `false` | Adds `--no-sandbox` and `--no-zygote` for hosts that cannot run the Chromium sandbox. Do not set this in a sandbox-capable production environment. |
 | `DEBUG` | No | `false` | Enables additional processing diagnostics. |
 | `TRACE` | No | `false` | Enables the most detailed scraper/processor tracing. |
 
@@ -80,13 +120,18 @@ continues with PostgreSQL.
 | Variable | Required | Local default in code | Description |
 | --- | --- | --- | --- |
 | `NEXTAUTH_SECRET` | Yes | None | Signs the frontend NextAuth JWT session. |
+| `AUTH_SECRET` | Yes in Compose | None | Root `.env` value that Compose maps to `NEXTAUTH_SECRET`. |
 | `NEXTAUTH_URL` | Recommended | Framework-derived | Public frontend URL. Use `http://localhost:3000` locally. |
+| `AUTH_URL` | Compose only | Derived from `NEXTAUTH_URL` | Auth.js v5 alias set by Compose from `NEXTAUTH_URL`. |
 | `INTERNAL_API_URL` | Yes in containers | `http://api:3001/api/v1` | Server-side API target used by the Next.js `/api/v1` proxy. Use `http://localhost:3001/api/v1` for local development. |
 | `API_PROXY_TARGET` | No | Derived from `INTERNAL_API_URL` | Explicit override for the Next.js proxy target. |
 | `NODE_ENV` | No | `development` | Frontend runtime mode. |
 | `PORT` | No | `3000` | Next.js port. |
 
 Docker Compose accepts `AUTH_SECRET` in the root `.env` and passes it to the frontend as `NEXTAUTH_SECRET`.
+
+The browser calls same-origin `/api/v1`; Next.js rewrites those requests to
+`INTERNAL_API_URL`. `NEXT_PUBLIC_API_URL` is no longer used.
 
 ## Secret separation
 

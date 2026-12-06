@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import {
   LogOut,
   Bookmark,
+  ClipboardList,
   Settings,
   SlidersHorizontal,
   User,
@@ -102,6 +103,19 @@ export default function Navbar({
                 </NavigationMenuItem>
                 <NavigationMenuItem>
                   <NavigationMenuLink asChild>
+                    <Link
+                      href="/applications"
+                      className={cn(
+                        navigationMenuTriggerStyle(),
+                        "bg-transparent text-foreground hover:bg-popover/10 hover:text-foreground focus:bg-popover/10 focus:text-foreground"
+                      )}
+                    >
+                      Applications
+                    </Link>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <NavigationMenuLink asChild>
                     <a
                       href="https://github.com/Ayesha-Islam/JobLens/tree/main/docs"
                       target="_blank"
@@ -187,6 +201,15 @@ export default function Navbar({
                       >
                         <Bookmark className="h-4 w-4 text-muted-foreground" />
                         Saved Jobs
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link
+                        href="/applications"
+                        className="flex items-center gap-2.5 mx-1 px-3 py-2 text-sm text-foreground rounded-lg cursor-pointer hover:bg-accent hover:text-foreground focus:bg-muted focus:text-primary-foreground transition-colors"
+                      >
+                        <ClipboardList className="h-4 w-4 text-muted-foreground" />
+                        Applications
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
