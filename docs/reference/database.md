@@ -86,6 +86,7 @@ Indexes support filtering by source, status, and completion time.
 | `name` | `String` | Display name |
 | `email` | `String` | Unique login identifier |
 | `password` | `String` | bcrypt hash, never plaintext |
+| `tokenVersion` | `Int` | Defaults to `0`; incremented on password change to revoke issued JWTs |
 | `createdAt` | `DateTime` | Mapped to `created_at` |
 | `updated_at` | `DateTime` | Mapped to `updated_at` |
 

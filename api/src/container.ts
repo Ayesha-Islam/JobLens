@@ -7,6 +7,7 @@ import { JobService } from './services/job.svc';
 import chalk from 'chalk';
 import { CacheService } from './cache';
 import { AuthController } from './controllers/auth.controller';
+import { ProfileController } from './controllers/profile.controller';
 import { AdminController } from './controllers/admin.controller';
 import { PrismaClient } from '@prisma/client';
 import { db } from './lib/prisma';
@@ -21,6 +22,7 @@ export class Container {
   private _statsController: StatsController;
   private _healthController: HealthController;
   private _authController: AuthController;
+  private _profileController: ProfileController;
   private _adminController: AdminController;
 
   public readonly env: Env;
@@ -37,6 +39,7 @@ export class Container {
     this._statsController = new StatsController(this._jobService);
     this._healthController = new HealthController(this);
     this._authController  = new AuthController(this._db);
+    this._profileController = new ProfileController(this._db);
     this._adminController = new AdminController(this);
 
     console.log(chalk.green('✓ Container initialized'));
@@ -64,6 +67,7 @@ export class Container {
   get pool(): Pool              { return this._pool; }
   get cache(): CacheService     { return this._cache; }
   get authController()          { return this._authController; }
+  get profileController()       { return this._profileController; }
   get jobService(): JobService  { return this._jobService; }
   get jobController()           { return this._jobController; }
   get statsController()         { return this._statsController; }

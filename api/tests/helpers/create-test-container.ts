@@ -19,10 +19,18 @@ export function createTestContainer() {
             register: vi.fn(),
             login: vi.fn(),
             me: vi.fn(),
+            updateProfile: vi.fn(),
+            changePassword: vi.fn(),
+            deleteAccount: vi.fn(),
             verifyEmail: vi.fn(),
             requestPasswordReset: vi.fn(),
             resetPassword: vi.fn(),
             exchangeAuthTicket: vi.fn(),
+        },
+        profileController: {
+            updateProfile: vi.fn(),
+            changePassword: vi.fn(),
+            deleteAccount: vi.fn(),
         },
         adminController: {
             triggerScrape: vi.fn(),

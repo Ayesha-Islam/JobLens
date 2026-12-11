@@ -23,6 +23,7 @@ export function createRoutes(container: Container): Router {
     healthController,
     adminController,
     authController,
+    profileController,
   } = container;
 
   const savedJobController = new SavedJobController(new SavedJobService(db));
@@ -66,6 +67,9 @@ export function createRoutes(container: Container): Router {
           verifyEmail: `GET ${API_V1}/auth/verify-email`,
           exchangeTicket: `POST ${API_V1}/auth/exchange-ticket`,
           me: `GET ${API_V1}/auth/me`,
+          updateProfile: `PATCH ${API_V1}/auth/me`,
+          changePassword: `POST ${API_V1}/auth/change-password`,
+          deleteAccount: `DELETE ${API_V1}/auth/me`,
         },
         admin: {
           scrape: `POST ${API_V1}/admin/scrape`,
@@ -86,6 +90,9 @@ export function createRoutes(container: Container): Router {
   router.post(`${API_V1}/auth/exchange-ticket`, exchangeTicketLimiter, authController.exchangeAuthTicket.bind(authController));
   router.get(`${API_V1}/auth/verify-email`, authController.verifyEmail.bind(authController));
   router.get(`${API_V1}/auth/me`, requireAuth, authController.me.bind(authController));
+  router.patch(`${API_V1}/auth/me`, requireAuth, profileController.updateProfile.bind(profileController));
+  router.delete(`${API_V1}/auth/me`, requireAuth, profileController.deleteAccount.bind(profileController));
+  router.post(`${API_V1}/auth/change-password`, requireAuth, loginLimiter, profileController.changePassword.bind(profileController));
 
   router.get(`${API_V1}/jobs`, jobController.getJobs.bind(jobController));
   router.get(`${API_V1}/jobs/search`, jobController.searchJobs.bind(jobController));

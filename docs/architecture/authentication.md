@@ -35,7 +35,7 @@ sequenceDiagram
     A->>P: Find user by normalized email
     P-->>A: User and password hash
     A->>A: Verify with bcrypt
-    A-->>N: User data and 24-hour backend JWT
+    A-->>N: User data and long-lived backend JWT
     N->>N: Store backend JWT in NextAuth JWT
     N-->>U: NextAuth session
 ```
@@ -59,14 +59,27 @@ Authorization: Bearer <backend-token>
 
 Registration does not automatically create a NextAuth session. The user signs in after registration.
 
+## Token revocation
+
+Every user row has a `tokenVersion`. Backend JWTs embed the value at signing
+time, and `requireAuth` compares it with the stored value on each request.
+
+- Changing a password increments `tokenVersion`, which invalidates every
+  previously issued JWT immediately.
+- Deleting the account removes the row, so all tokens fail the lookup.
+- Name changes do not bump the version; existing tokens stay valid.
+
+`requireAuth` performs one indexed user lookup per authenticated request. That is
+the cost of real revocation.
+
 ## Session lifetime
 
-Both layers use a 24-hour lifetime:
+The backend token and the frontend session both stay valid as long as the user keeps using the app:
 
-- the Express API signs backend JWTs with `expiresIn: "24h"`;
-- NextAuth uses a JWT session with `maxAge: 24 * 60 * 60`.
+- the Express API signs backend JWTs with `expiresIn: "365d"`;
+- NextAuth uses a JWT session with `maxAge: 365 * 24 * 60 * 60` and rolls it forward every 24 hours through `updateAge`.
 
-Keeping these lifetimes aligned prevents a frontend session from remaining valid after its embedded backend credential has expired. Token refresh is not currently implemented.
+The frontend never re-mints the backend token, so the session lifetime must not exceed the token lifetime. Revocation is handled by `tokenVersion`: a password change invalidates every previously issued backend JWT immediately. If the API still rejects a token, the client dispatches `joblens:unauthorized` and signs the user out instead of failing silently.
 
 ## Authorization
 
@@ -110,7 +123,7 @@ Do not commit real values. Copy the supplied `.env.example` files and replace ev
 
 - Credentials authentication has no refresh-token flow.
 - Email verification and password reset are implemented. Multi-factor authentication and account lockout are not implemented.
-- Backend JWTs are not revoked when a password changes; a stolen token remains usable until it expires.
+- Backend JWTs are revoked on password change through `tokenVersion`; a token issued after the change remains valid until expiry.
 - Administrative authorization uses configuration rather than a persisted role model.
 - Auth endpoints use in-process rate limiting; distributed rate limiting is not implemented.
 - Changing `ADMIN_EMAILS` affects new requests immediately, but existing JWTs remain valid for authentication until expiry.

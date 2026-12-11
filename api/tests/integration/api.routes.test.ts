@@ -5,6 +5,16 @@ import { createRoutes } from '../../src/routes';
 import jwt from 'jsonwebtoken';
 import { env } from '../../src/config';
 
+vi.mock('../../src/lib/prisma', () => {
+    const db = {
+        user: {
+            findUnique: vi.fn(async () => ({ tokenVersion: 0 })),
+        },
+    };
+
+    return { db };
+});
+
 function createTestApp(container: any) {
     const app = express();
 
@@ -173,10 +183,18 @@ function createContainer() {
             register: vi.fn(),
             login: vi.fn(),
             me: vi.fn(),
+            updateProfile: vi.fn(),
+            changePassword: vi.fn(),
+            deleteAccount: vi.fn(),
             verifyEmail: vi.fn(),
             requestPasswordReset: vi.fn(),
             resetPassword: vi.fn(),
             exchangeAuthTicket: vi.fn(),
+        },
+        profileController: {
+            updateProfile: vi.fn(),
+            changePassword: vi.fn(),
+            deleteAccount: vi.fn(),
         },
     };
 }

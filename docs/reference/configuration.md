@@ -23,7 +23,7 @@ Replace every secret placeholder. Do not commit any populated `.env` file.
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string used by the application and shared `pg` pool. Use Neon's pooled URL for application traffic. |
 | `DATABASE_URL_UNPOOLED` | Optional direct PostgreSQL connection string used by Prisma CLI operations such as migrations and Studio. Falls back to `DATABASE_URL` when unset. |
-| `JWT_SECRET` | Signs and verifies 24-hour backend JWTs. Startup fails if it is missing. |
+| `JWT_SECRET` | Signs and verifies long-lived backend JWTs (`365d`). Startup fails if it is missing. |
 
 ### Runtime and HTTP
 

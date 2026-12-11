@@ -43,6 +43,8 @@ describe('AuthController', () => {
             user: {
                 create: vi.fn(),
                 findUnique: vi.fn(),
+                update: vi.fn(),
+                delete: vi.fn(),
             },
         };
 
@@ -312,10 +314,11 @@ describe('AuthController', () => {
             {
                 id: 1,
                 email: 'ayesha@example.com',
+                tokenVersion: user.tokenVersion,
             },
             env.JWT_SECRET,
             {
-                expiresIn: '24h',
+                expiresIn: '365d',
             }
         );
 

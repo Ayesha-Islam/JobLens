@@ -186,7 +186,7 @@ Authentication: not required.
 }
 ```
 
-The backend JWT expires after 24 hours.
+The backend JWT is long-lived (`expiresIn: "365d"`). It remains valid until it expires or the user changes their password, which increments `tokenVersion` and invalidates all previously issued tokens.
 
 ### `GET /auth/me`
 
@@ -194,7 +194,52 @@ Authentication: required.
 
 Returns the public profile for the authenticated backend user.
 
+### `PATCH /auth/me`
+
+Authentication: required.
+
+```json
+{
+  "name": "Ayesha Islam"
+}
+```
+
+Updates the display name. Trimmed and collapsed to single spaces; must be
+2–80 characters. Returns the updated public user.
+
+### `DELETE /auth/me`
+
+Authentication: required.
+
+```json
+{
+  "password": "current-password"
+}
+```
+
+Deletes the account and cascades saved jobs and applications. Returns `400` when
+the password is wrong.
+
+### `POST /auth/change-password`
+
+Authentication: required.
+
+```json
+{
+  "currentPassword": "old-password",
+  "newPassword": "new-password"
+}
+```
+
+Requires a current password match, at least 8 characters, and a value different
+from the current password. Increments the user's `tokenVersion`, which
+invalidates every previously issued backend JWT.
+
 ## Saved jobs
+
+Saved jobs are bookmarks. The browser UI now exposes them inside
+`/applications?tab=saved`; `/saved-jobs` redirects there. The API routes are
+unchanged.
 
 All saved-job endpoints require a valid backend JWT.
 

@@ -7,6 +7,9 @@ import { env } from '../../src/config';
 
 vi.mock('../../src/lib/prisma', () => {
   const db = {
+    user: {
+      findUnique: vi.fn(async () => ({ tokenVersion: 0 })),
+    },
     job: {
       findUnique: vi.fn(),
     },

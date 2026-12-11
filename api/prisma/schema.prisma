@@ -73,6 +73,7 @@ model User {
   authTicketExpires    DateTime? @map("auth_ticket_expires")
   passwordResetToken   String?   @unique @map("password_reset_token")
   passwordResetExpires DateTime? @map("password_reset_expires")
+  tokenVersion         Int       @default(0) @map("token_version")
   createdAt            DateTime  @default(now()) @map("created_at")
   updated_at           DateTime  @updatedAt @map("updated_at")
 

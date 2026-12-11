@@ -227,9 +227,9 @@ export class AuthController {
         });
       }
       const token = jwt.sign(
-        { id: user.id, email: user.email },
+        { id: user.id, email: user.email, tokenVersion: user.tokenVersion },
         env.JWT_SECRET,
-        { expiresIn: '24h' }
+        { expiresIn: '365d' }
       );
 
       return res.status(200).json({
@@ -476,9 +476,9 @@ export class AuthController {
       }
 
       const token = jwt.sign(
-        { id: user.id, email: user.email },
+        { id: user.id, email: user.email, tokenVersion: user.tokenVersion },
         env.JWT_SECRET,
-        { expiresIn: '24h' }
+        { expiresIn: '365d' }
       );
 
       return res.status(200).json({

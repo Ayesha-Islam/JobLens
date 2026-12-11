@@ -114,7 +114,7 @@ The current invalidation implementation uses Redis `KEYS`, which is acceptable o
 
 ## Authentication and user features
 
-The Express API verifies credentials with bcrypt and issues a 24-hour backend JWT. NextAuth Credentials calls that API and stores the backend token inside a 24-hour frontend JWT session.
+The Express API verifies credentials with bcrypt and issues a long-lived backend JWT. NextAuth Credentials calls that API and stores the backend token inside a frontend JWT session that renews while the user stays active. Password changes revoke the token through `tokenVersion`.
 
 Saved jobs require authentication. Administrative routes require both authentication and membership in the `ADMIN_EMAILS` allowlist.
 
