@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { extractSalaryFromText, normalizeJobType } from '../../src/scrape';
+import { extractSalaryFromText } from '../../src/scrapers/job-builder';
+import { normalizeJobType } from '../../src/domain/job-type';
 
 describe('normalizeJobType', () => {
   it('normalizes source enum values with underscores', () => {

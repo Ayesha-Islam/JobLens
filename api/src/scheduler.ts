@@ -1,9 +1,9 @@
 import cron from 'node-cron';
 import { Container } from './container';
 import { ScraperManager } from './scrapers/manager';
+import { ScrapeInProgressError, getScrapeLock, withScrapeLock } from './scrapers/lock';
 import chalk from 'chalk';
 
-let isRunning = false;
 let lastRunTime: Date | null = null;
 let nextRunTime: Date | null = null;
 
@@ -33,20 +33,17 @@ export function setupScheduler() {
 
 
   cron.schedule('0 2 * * *', async () => {
-    if (isRunning) {
-      console.log(chalk.yellow('⚠️  Scraper already running, skipping...'));
-      return;
-    }
-
     console.log(chalk.blue('\n⏰ ====== SCHEDULED SCRAPE ======'));
     console.log(chalk.gray(`Started: ${new Date().toLocaleString()}`));
-    isRunning = true;
     lastRunTime = new Date();
     const startTime = Date.now();
 
     try {
-      const results = await scraperManager.runAll();
-      await container.jobService.deactivateStaleJobs();
+      const results = await withScrapeLock('scheduled', async () => {
+        const runResults = await scraperManager.runAll();
+        await container.jobService.deactivateStaleJobs();
+        return runResults;
+      });
 
       const totalTime = (Date.now() - startTime) / 1000;
       const totalFound = results.reduce((sum, r) => sum + r.jobsFound, 0);
@@ -65,9 +62,11 @@ export function setupScheduler() {
       console.log(chalk.blue(`\n📅 Next run: ${nextRunTime?.toLocaleString()}`));
 
     } catch (error) {
+      if (error instanceof ScrapeInProgressError) {
+        console.log(chalk.yellow('⚠️  Scraper already running, skipping scheduled run...'));
+        return;
+      }
       console.error(chalk.red('\n❌ SCRAPE FAILED'), error);
-    } finally {
-      isRunning = false;
     }
   });
 
@@ -76,10 +75,6 @@ export function setupScheduler() {
 }
 
 export async function manualScrape() {
-  if (isRunning) {
-    throw new Error('Scraping already in progress');
-  }
-
   const container = Container.getInstance();
   const scraperManager = new ScraperManager(
     container,
@@ -88,18 +83,15 @@ export async function manualScrape() {
   );
 
   console.log(chalk.blue('\n🚀 Manual scrape started...'));
-  isRunning = true;
 
-  try {
+  return withScrapeLock('manual', async () => {
     const results = await scraperManager.runAll();
     await container.jobService.deactivateStaleJobs();
     console.log(chalk.green('\n✅ Manual scrape completed'));
     return results;
-  } finally {
-    isRunning = false;
-  }
+  });
 }
 
 export function getSchedulerStatus() {
-  return { isRunning, lastRunTime, nextRunTime };
+  return { isRunning: getScrapeLock().running, lastRunTime, nextRunTime };
 }

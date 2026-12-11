@@ -49,7 +49,6 @@ interface IJobService {
     skipped: number;
     descriptionUpdated: number;
   }>;
-  cleanupBadDescriptions(): Promise<{ updated: number; cleared: number }>;
 }
 
 type ScrapeJobConfig = {
@@ -123,11 +122,10 @@ export class ScraperManager {
   private printSourceSummary(source: string, result: ScraperResult, processed: JobProcessResult, health: SourceHealth): void {
     const skipSummary = compactRecord(processed.skipReasons);
     const extractionSummary = compactRecord(processed.extractionMethods);
-    const validated = Math.max(0, result.jobs.length - processed.skipped);
     const newJobsPct = processed.added === 0 ? 0 : Math.round((processed.added / Math.max(1, result.jobs.length)) * 100);
 
     console.log(chalk.green(
-      `  ✔ ${source}: health=${health} found=${result.jobs.length} new=${processed.added} existing=${processed.duplicates} rejected=${processed.filtered + processed.skipped} enriched=${processed.enriched}/${processed.enriched + processed.enrichmentFailed + (processed.extractionMethods['enrichment:disabled'] ?? 0)} avgChars=${processed.avgDescriptionChars} time=${formatMs(result.durationMs)}`
+      `  ✔ ${source}: health=${health} found=${result.jobs.length} new=${processed.added} existing=${processed.duplicates} dropped_at_source=${result.filtered} rejected=${processed.filtered + processed.skipped} enriched=${processed.enriched}/${processed.enriched + processed.enrichmentFailed + (processed.extractionMethods['enrichment:disabled'] ?? 0)} avgChars=${processed.avgDescriptionChars} time=${formatMs(result.durationMs)}`
     ));
 
     if (skipSummary !== '-') console.log(chalk.gray(`     skip reasons: ${skipSummary}`));
@@ -157,6 +155,7 @@ export class ScraperManager {
         jobsAdded: processed.added,
         jobsDuplicate: processed.duplicates,
         jobsFiltered: processed.filtered,
+        jobsDroppedAtSource: result.filtered,
         jobsSkipped: processed.skipped,
         jobsValidated: Math.max(0, result.jobs.length - processed.skipped),
         enriched: processed.enriched,
@@ -183,6 +182,7 @@ export class ScraperManager {
         jobsAdded: 0,
         jobsDuplicate: 0,
         jobsFiltered: 0,
+        jobsDroppedAtSource: 0,
         jobsSkipped: 0,
         jobsValidated: 0,
         enriched: 0,
@@ -260,6 +260,7 @@ export class ScraperManager {
     const totalEnrichFailed = results.reduce((s, r) => s + r.enrichmentFailed, 0);
     const totalEnrichDisabled = results.reduce((s, r) => s + (r.extractionMethods['enrichment:disabled'] ?? 0), 0);
     const totalDbErrors = results.reduce((s, r) => s + r.dbErrors, 0);
+    const totalSourceDropped = results.reduce((s, r) => s + r.jobsDroppedAtSource, 0);
     const sourceFailures = results.filter(r => r.health === 'FAILED').length;
     const degradedSources = results.filter(r => r.health === 'DEGRADED').length;
     const health = this.getRunHealth(results);
@@ -284,6 +285,7 @@ export class ScraperManager {
     console.log(`New jobs added:          ${totalAdded}`);
     console.log(`Existing jobs refreshed: ${totalDup}`);
     console.log(`Rejected by validation/filtering: ${totalFiltered + totalSkipped}`);
+    console.log(`Dropped at source (title/relevance): ${totalSourceDropped}`);
     console.log(`Filtered:                ${totalFiltered}`);
     console.log(`Skipped:                 ${totalSkipped}`);
     console.log(`Enrichment:              ${totalEnriched}/${totalEnriched + totalEnrichFailed + totalEnrichDisabled}`);
@@ -361,6 +363,7 @@ export class ScraperManager {
         jobsAdded: 0,
         jobsDuplicate: 0,
         jobsFiltered: 0,
+        jobsDroppedAtSource: 0,
         jobsSkipped: 0,
         jobsValidated: 0,
         enriched: 0,

@@ -22,7 +22,8 @@ export class RemoteOKScraper extends JobBoardScraper {
         errors.push('[RemoteOK] API returned non-JSON response; falling back to lightweight HTML scrape');
       } else {
         const rows: any[] = JSON.parse(raw).filter((x: any) => x && typeof x === 'object' && !x.legal);
-        for (const post of rows.slice(0, 50)) {
+        for (const post of rows) {
+          if (jobs.length >= 50) break;
           const title = String(post.position || post.title || '').trim();
           const company = String(post.company || '').trim();
           const slug = post.slug || post.id || '';

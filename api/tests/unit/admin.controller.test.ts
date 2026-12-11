@@ -188,6 +188,32 @@ describe('AdminController', () => {
         expect(next).toHaveBeenCalledWith(error);
     });
 
+    it('triggerScrape returns 409 while another scrape holds the lock', async () => {
+        let release!: () => void;
+        const gate = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        scraperManagerMock.runAll.mockImplementation(async () => {
+            await gate;
+            return [];
+        });
+
+        const req: any = { body: {} };
+        const first = controller.triggerScrape(req, res as any, next);
+
+        await controller.triggerScrape(req, res as any, next);
+
+        expect(res.status).toHaveBeenCalledWith(409);
+        expect(res.json).toHaveBeenCalledWith({
+            success: false,
+            error: expect.stringContaining('A scrape is already running'),
+        });
+        expect(next).not.toHaveBeenCalled();
+
+        release();
+        await first;
+    });
+
     it('getScrapeLogs returns paginated logs', async () => {
         const logs = [
             {

@@ -3,6 +3,7 @@ import { Container } from '../container';
 import chalk from 'chalk';
 import { ApiResponse } from '../types';
 import { ScraperManager } from '../scrapers/manager';
+import { ScrapeInProgressError, withScrapeLock } from '../scrapers/lock';
 
 export class AdminController {
   constructor(private container: Container) { }
@@ -19,15 +20,15 @@ export class AdminController {
         this.container.jobService
       );
 
-      let results;
-      if (source) {
-        console.log(chalk.cyan(`🎯 Running ${source} scraper only...`));
-        const result = await manager.runOne(source);
-        results = [result];
-      } else {
+      const results = await withScrapeLock(source ?? 'all', async () => {
+        if (source) {
+          console.log(chalk.cyan(`🎯 Running ${source} scraper only...`));
+          return [await manager.runOne(source)];
+        }
+
         console.log(chalk.cyan('🎯 Running all scrapers...'));
-        results = await manager.runAll();
-      }
+        return manager.runAll();
+      });
 
       const summary = {
         totalFound: results.reduce((sum, r) => sum + r.jobsFound, 0),
@@ -46,6 +47,10 @@ export class AdminController {
         },
       });
     } catch (error) {
+      if (error instanceof ScrapeInProgressError) {
+        res.status(409).json({ success: false, error: error.message });
+        return;
+      }
       console.error(chalk.red('❌ Manual scrape failed:'), error);
       next(error);
     }

@@ -1,30 +1,19 @@
-import puppeteer, { Browser, Page } from 'puppeteer';
-import * as cheerio from 'cheerio';
 import chalk from 'chalk';
 import type { Prisma } from '@prisma/client';
 import type { Job, ScraperOptions } from '../domain/job';
-import { toPrismaJobType } from '../domain/job-type';
-import { cleanHtml } from '../lib/html';
-import { cleanDescription, getDescriptionParagraphs, getDescriptionPreview } from '../pipeline/description';
-import { isSafeJobUrl, isSafeOutboundUrl } from '../lib/url-safety';
-import { classifyUsEligibility, normalizeLocationKey } from '../lib/location';
-import { parseSalary } from '../lib/salary';
+import { cleanDescription } from '../pipeline/description';
+import { isSafeJobUrl } from '../lib/url-safety';
+import { classifyUsEligibility } from '../lib/location';
 import { DetailExtractor, extractionMethodKey, getSourcePolicy } from '../pipeline/enrich';
 import type { SkipReason } from '../domain/scrape';
+import { toDbJob as toDbJobShared } from '../repositories/job.mapper';
 import {
   type ValidationResult,
   LINKEDIN_MIN_PRESERVE_CHARS,
-  LINKEDIN_MIN_REPLACEMENT_CHARS,
-  LINKEDIN_MIN_REPLACEMENT_GAIN,
   hasUsableDescription,
-  isBadScrapedDescription,
-  isJammedNavigationShell,
-  isLinkedInAuthWall,
   isLinkedInSource,
-  isRemoteHubPageWrapper,
   normalizeDetailJobType,
   shouldAcceptEnrichedDescription,
-  textLooksLikeJobDescription,
   validateDescription,
   validateUSRemote,
 } from '../pipeline/validation';
@@ -110,40 +99,6 @@ function calculateQuality(stats: JobProcessResult, missingCompany: number, missi
     warningRate: found > 0 ? Number((warnings / found).toFixed(3)) : 0,
     rejectionRate: found > 0 ? Number((rejectionCount / found).toFixed(3)) : 0,
     duplicateRate: found > 0 ? Number((stats.duplicates / found).toFixed(3)) : 0,
-  };
-}
-
-function toDbJob(job: Job): Prisma.JobCreateInput {
-  let postedAt: Date | undefined;
-  try {
-    postedAt = job.postedAt ? new Date(job.postedAt) : undefined;
-    if (postedAt && isNaN(postedAt.getTime())) postedAt = undefined;
-  } catch {
-    postedAt = undefined;
-  }
-
-  const company = job.company.trim();
-  const position = job.title.trim();
-  const location = job.location?.trim() || null;
-  const parsedSalary = parseSalary(job.salary);
-
-  return {
-    position,
-    company,
-    location,
-    salary: job.salary?.trim() || null,
-    salaryMin: job.salaryMin ?? parsedSalary.min ?? null,
-    salaryMax: job.salaryMax ?? parsedSalary.max ?? null,
-    salaryCurrency: job.salaryCurrency ?? parsedSalary.currency,
-    salaryPeriod: job.salaryPeriod ?? parsedSalary.period,
-    type: toPrismaJobType(job.jobType),
-    url: job.url.trim(),
-    source: job.source.trim(),
-    description: cleanDescription(job.description),
-    companyKey: company.toLowerCase(),
-    positionKey: position.toLowerCase(),
-    locationKey: normalizeLocationKey(location),
-    ...(postedAt ? { postedAt } : {}),
   };
 }
 
@@ -339,13 +294,11 @@ export class JobProcessor {
       },
     };
 
-    const enrichedJobs = await this.enrichJobs(jobs, stats);
-    const dbJobs: Prisma.JobCreateInput[] = [];
-
+    const candidates: Job[] = [];
     let missingCompanyCount = 0;
     let missingLocationCount = 0;
 
-    for (const job of enrichedJobs) {
+    for (const job of jobs) {
       if (!job.company?.trim()) missingCompanyCount++;
       if (!job.location?.trim()) missingLocationCount++;
 
@@ -356,6 +309,21 @@ export class JobProcessor {
         continue;
       }
 
+      const locationGeo = classifyUsEligibility({ location: job.location });
+      if (!locationGeo.eligible && locationGeo.reason === 'non_us_restricted') {
+        inc(stats, 'non_us_restricted');
+        stats.filtered++;
+        if (TRACE) console.log(chalk.gray(`   ⏭ non_us_restricted (location): ${job.title} @ ${job.company}`));
+        continue;
+      }
+
+      candidates.push(job);
+    }
+
+    const enrichedJobs = await this.enrichJobs(candidates, stats);
+    const dbJobs: Prisma.JobCreateInput[] = [];
+
+    for (const job of enrichedJobs) {
       const desc = validateDescription(job.description || '', job.company, job.title);
       if (desc.ok === false) {
         inc(stats, desc.reason);
@@ -371,7 +339,7 @@ export class JobProcessor {
         continue;
       }
 
-      dbJobs.push(toDbJob(job));
+      dbJobs.push(toDbJobShared(job));
     }
 
     stats.quality = calculateQuality(stats, missingCompanyCount, missingLocationCount);

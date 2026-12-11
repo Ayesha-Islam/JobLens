@@ -32,10 +32,10 @@ import {
   isUSOrRemoteJob,
   extractTechStack,
   extractBulletSection,
-  toDbJob,
-  ScraperManager,
-  type Job,
-} from '../../src/scrape';
+} from '../../src/scrapers/job-builder';
+import { ScraperManager } from '../../src/scrapers/manager';
+import { toDbJob } from '../../src/repositories/job.mapper';
+import type { Job } from '../../src/domain/job';
 
 function createScraperResult() {
   return {

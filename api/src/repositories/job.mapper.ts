@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import type { Job } from '../domain/job';
 import { toPrismaJobType } from '../domain/job-type';
 import { normalizeLocationKey } from '../lib/location';
+import { parseSalary } from '../lib/salary';
 import { cleanDescription } from '../pipeline/description';
 
 export function toDbJob(job: Job): Prisma.JobCreateInput {
@@ -13,55 +14,27 @@ export function toDbJob(job: Job): Prisma.JobCreateInput {
     postedAt = undefined;
   }
 
-  const companyKey = job.company.toLowerCase().trim();
-  const positionKey = job.title.toLowerCase().trim();
-  const locationKey = (() => {
-    const raw = (job.location ?? 'remote').toLowerCase().trim();
-
-    const normalized = raw
-      .replace(/[🌏🌎🌍🇺🇸]/gu, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    if (
-      normalized === '' ||
-      normalized === 'remote' ||
-      normalized === 'remote us' ||
-      normalized === 'us remote' ||
-      normalized === 'remote (us)' ||
-      normalized === 'remote - us' ||
-      normalized === 'remote - united states' ||
-      normalized === 'remote, usa' ||
-      normalized === 'remote usa' ||
-      normalized === 'remote worldwide' ||
-      normalized === 'fully remote' ||
-      normalized === '100% remote' ||
-      normalized === 'remote-first' ||
-      normalized === 'remote first' ||
-      normalized === 'distributed' ||
-      normalized === 'anywhere' ||
-      normalized === 'anywhere in the world' ||
-      normalized === 'worldwide' ||
-      normalized === 'probably worldwide' ||
-      normalized === 'global' ||
-      normalized === 'work from anywhere'
-    ) return 'remote';
-
-    return normalized || raw;
-  })();
+  const company = job.company.trim();
+  const position = job.title.trim();
+  const location = job.location?.trim() || null;
+  const parsedSalary = parseSalary(job.salary);
 
   return {
-    position: job.title,
-    company: job.company,
-    location: job.location || null,
-    salary: (job.salary && /[\d$\u20ac\u00a3\u00a5\u20b9]/.test(job.salary)) ? job.salary : null,
+    position,
+    company,
+    location,
+    salary: job.salary?.trim() || null,
+    salaryMin: job.salaryMin ?? parsedSalary.min ?? null,
+    salaryMax: job.salaryMax ?? parsedSalary.max ?? null,
+    salaryCurrency: job.salaryCurrency ?? parsedSalary.currency,
+    salaryPeriod: job.salaryPeriod ?? parsedSalary.period,
     type: toPrismaJobType(job.jobType),
-    url: job.url,
-    source: job.source,
-    description: job.description?.trim() || null,
-    companyKey,
-    positionKey,
-    locationKey,
+    url: job.url.trim(),
+    source: job.source.trim(),
+    description: cleanDescription(job.description),
+    companyKey: company.toLowerCase(),
+    positionKey: position.toLowerCase(),
+    locationKey: normalizeLocationKey(location),
     ...(postedAt ? { postedAt } : {}),
   };
 }

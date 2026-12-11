@@ -29,7 +29,7 @@ vi.mock('puppeteer', () => ({
 }));
 
 import { JobProcessor } from '../../src/services/job.processor';
-import type { Job } from '../../src/scrape';
+import type { Job } from '../../src/domain/job';
 
 function validDescription() {
   return `

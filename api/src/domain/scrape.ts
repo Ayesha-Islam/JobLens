@@ -30,6 +30,7 @@ export interface ScrapeRunResult {
   jobsAdded: number;
   jobsDuplicate: number;
   jobsFiltered: number;
+  jobsDroppedAtSource: number;
   jobsSkipped: number;
   jobsValidated: number;
   enriched: number;

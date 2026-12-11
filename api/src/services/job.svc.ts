@@ -103,10 +103,6 @@ export class JobService {
     return result;
   }
 
-  async cleanupBadDescriptions(): Promise<{ updated: number; cleared: number }> {
-    return this.repository.cleanupBadDescriptions();
-  }
-
   async deactivateStaleJobs(days = 30): Promise<number> {
     const count = await this.repository.deactivateStaleJobs(days);
     if (count > 0) await this.invalidateCaches();

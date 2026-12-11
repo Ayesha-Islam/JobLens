@@ -15,6 +15,46 @@ export function cleanHtml(raw: string): string {
   return cleanHtmlShared(raw);
 }
 
+const NON_TECH_TITLE_RE = new RegExp(
+  [
+    '\\b(teacher|tutor|professor|lecturer|nurse|physician|therapist|clinician|pharmacist|dentist|veterinarian)\\b',
+    '\\b(cleaner|housekeeper|janitor|custodian|driver|warehouse|forklift|courier|security guard)\\b',
+    '\\b(paralegal|attorney|lawyer|solicitor|legal counsel|notary)\\b',
+    '\\b(accountant|bookkeeper|payroll|auditor|tax preparer)\\b',
+    '\\b(recruiter|talent acquisition|sourcer)\\b',
+    '\\b(executive assistant|administrative assistant|virtual assistant|personal assistant|receptionist|office manager|front desk)\\b',
+    '\\b(social media|copywriter|content writer|blogger|influencer)\\b',
+    '\\b(sales|account executive|business development|customer success|customer service|call center|help desk|support agent)\\b',
+    '\\b(data entry|transcription|typist|merchandiser|barista|chef|bartender)\\b',
+    '\\b(specialty representative|pharmaceutical|clinical|patient|medical billing)\\b',
+    '\\b(elementary|kindergarten|high school|preschool)\\b',
+    '\\b(product manager|project manager|program manager|scrum master|business analyst)\\b',
+  ].join('|'),
+  'i'
+);
+
+const TECH_TITLE_RE = new RegExp(
+  [
+    '\\b(software|swe|sde|engineer|engineering|developer|devops|programmer|programming|coder)\\b',
+    '\\b(sre|site reliability|platform|infrastructure|architect|systems|sysadmin|system administrator|network|database|dba)\\b',
+    '\\b(backend|back[\\s-]?end|frontend|front[\\s-]?end|full[\\s-]?stack|fullstack|middleware|api)\\b',
+    '\\b(qa|quality assurance|test automation|sdet|automation engineer)\\b',
+    '\\b(security|cyber|cybersecurity|infosec|appsec|penetration|threat intelligence|incident response|soc analyst|forensics)\\b',
+    '\\b(data|machine learning|deep learning|artificial intelligence|ml|ai|llm|nlp|computer vision)\\b',
+    '\\b(cloud|aws|azure|gcp|kubernetes)\\b',
+    '\\b(mobile|ios|android|web|technical|computer|embedded|firmware|robotics)\\b',
+    '\\b(blockchain|web3|smart contract|game|unity|unreal|graphics|rendering)\\b',
+  ].join('|'),
+  'i'
+);
+
+export function isTechJob(title: string): boolean {
+  const value = title.trim().toLowerCase();
+  if (!value) return false;
+  if (NON_TECH_TITLE_RE.test(value)) return false;
+  return TECH_TITLE_RE.test(value);
+}
+
 function inferExperienceLevel(title: string, description: string): ExperienceLevel {
   const t = `${title} ${description}`.toLowerCase();
   if (/\b(vp|vice president|chief|cto|ceo|head of)\b/.test(t)) return 'EXECUTIVE';
@@ -138,6 +178,7 @@ export function buildJob(raw: {
   const title = cleanHtml(raw.title).trim();
   const company = cleanHtml(raw.company).trim();
   if (!title || !company || !raw.url || !isSafeJobUrl(raw.url)) return null;
+  if (!isTechJob(title)) return null;
 
   const description = cleanDescription(cleanHtml(raw.description || ''));
   const salary = cleanSalary(raw.salary || '');

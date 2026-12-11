@@ -5,6 +5,7 @@ import { cleanHtml } from '../lib/html';
 import { isSafeJobUrl } from '../lib/url-safety';
 import { normalizeLocationKey } from '../lib/location';
 import { parseSalary } from '../lib/salary';
+import { validateDescription } from '../pipeline/validation';
 
 const DEBUG = process.env.DEBUG === 'true';
 
@@ -14,47 +15,6 @@ function normalizeCompanyKey(company: string): string {
 
 function normalizePositionKey(position: string): string {
   return position.toLowerCase().trim();
-}
-
-function isLinkedInAuthWall(description: string): boolean {
-  const text = description.toLowerCase().replace(/\s+/g, ' ').trim();
-
-  return [
-    'join or sign in to find your next job',
-    'email or phone',
-    'forgot password',
-    'sign in with email',
-    'new to linkedin',
-    'join now',
-    'by clicking continue to join or sign in',
-    'linkedin user agreement',
-    'linkedin privacy policy',
-    'linkedin cookie policy',
-  ].some(signal => text.includes(signal));
-}
-
-function isJammedNavigationShell(text: string): boolean {
-  const compact = text.toLowerCase().replace(/[^a-z0-9]+/g, '');
-  return (
-    compact.includes('closehomehomegeneral') ||
-    compact.includes('homegeneraljobs') ||
-    (compact.includes('generaljobs') && compact.includes('similarjobs'))
-  );
-}
-
-function isRemoteHubPageWrapper(description: string): boolean {
-  const text = description.toLowerCase().replace(/\s+/g, ' ').trim();
-  return (
-    isJammedNavigationShell(description) ||
-    (
-      /\bsimilar jobs\b|\brelated jobs\b|\brecommended jobs\b/i.test(text) &&
-      /\b(home|general|jobs|companies|post a job|sign in|log in|menu|close)\b/i.test(text)
-    )
-  );
-}
-
-function isKnownBadDescription(description: string): boolean {
-  return isLinkedInAuthWall(description) || isRemoteHubPageWrapper(description);
 }
 
 function normalizeJobDescription(raw: string | null | undefined): string | null {
@@ -106,49 +66,21 @@ export class JobRepository {
       .trim();
   }
 
-  private isValidJobDescription(description: string | null | undefined): boolean {
+  private isValidJobDescription(description: string | null | undefined, company = '', title = ''): boolean {
     if (!description) return false;
 
     const cleaned = this.removeEmoji(description).trim();
 
-    if (isKnownBadDescription(cleaned)) {
-      if (DEBUG) console.log(chalk.gray('     ⚠️  Description looks like authwall/page-wrapper noise'));
-      return false;
-    }
-
-    if (cleaned.length < 80) {
-      if (DEBUG) console.log(chalk.gray(`     ⚠️  Description too short (${cleaned.length} chars)`));
-      return false;
-    }
-
-    const pureNavStart = /^(log in|frontpage|dark mode|general\s+frontpage|join\s+remote\s+ok|join\s+log\s+in|sign up\s+to|create account|forgot password|please\s+(enable|accept)|cookie\s+(policy|notice)|hire remote workers\s+post|learn the skills employers|enhance your skills with courses)/i;
-    if (pureNavStart.test(cleaned)) {
-      if (DEBUG) console.log(chalk.gray(`     ⚠️  Description looks like metadata/nav`));
-      return false;
-    }
-
-    const jobKeywords = /role|responsibilit|requirement|qualif|experience|skill|candidate|position|engineer|developer|designer|manager|team|project|work|what you|what we|about the role|must have|you will|we are looking|we're looking|join our|join us|salary|compensation|benefit|remote/i;
-    if (!jobKeywords.test(cleaned)) {
-      if (DEBUG) console.log(chalk.gray(`     ⚠️  No job keywords found`));
-      return false;
-    }
-
-    const words = cleaned.split(/\s+/).filter(w => w.length > 0);
-    if (words.length < 20) {
-      if (DEBUG) console.log(chalk.gray(`     ⚠️  Not enough words (${words.length})`));
-      return false;
-    }
-
-    const avgWordLength = words.reduce((sum, w) => sum + w.length, 0) / words.length;
-    if (avgWordLength < 3) {
-      if (DEBUG) console.log(chalk.gray(`     ⚠️  Average word length too short (${avgWordLength.toFixed(1)})`));
+    const result = validateDescription(cleaned, company, title);
+    if (result.ok === false) {
+      if (DEBUG) console.log(chalk.gray(`     ⚠️  Description rejected: ${result.reason}`));
       return false;
     }
 
     return true;
   }
 
-  private cleanDescription(description: string | null | undefined): string | null {
+  private cleanDescription(description: string | null | undefined, company = '', title = ''): string | null {
     if (!description) return null;
 
     let cleaned = normalizeJobDescription(description);
@@ -162,7 +94,7 @@ export class JobRepository {
       .replace(/\n{3,}/g, '\n\n')
       .trim();
 
-    if (this.isValidJobDescription(cleaned)) return cleaned;
+    if (this.isValidJobDescription(cleaned, company, title)) return cleaned;
 
     if (DEBUG) console.log(chalk.gray(`     ⚠️  Description failed validation after cleaning`));
     return null;
@@ -276,7 +208,7 @@ export class JobRepository {
       try {
         const norm = this.normalizeJobData(job);
 
-        const cleanedDescription = this.cleanDescription(norm.description);
+        const cleanedDescription = this.cleanDescription(norm.description, norm.company, norm.position);
         if (!cleanedDescription) {
           if (DEBUG) console.log(chalk.gray(`   ⏭  No valid description: ${norm.position} @ ${norm.company}`));
           skipped++;
@@ -301,7 +233,9 @@ export class JobRepository {
 
         if (existing) {
           const existingDescription = this.cleanDescription(
-            normalizeJobDescription(existing.description)
+            normalizeJobDescription(existing.description),
+            norm.company,
+            norm.position
           );
 
           const betterDescription =
@@ -392,50 +326,6 @@ export class JobRepository {
     return { added, duplicates, skipped, descriptionUpdated };
   }
 
-
-  async cleanupBadDescriptions(): Promise<{ updated: number; cleared: number }> {
-    console.log(chalk.cyan('\n   🧹 Cleaning up bad descriptions...\n'));
-
-    const findBadSql = `
-      SELECT id, position, LEFT(description, 60) AS preview
-      FROM   "Job"
-      WHERE  "isActive" = true
-        AND  description IS NOT NULL
-        AND  description <> ''
-        AND (
-          LENGTH(TRIM(description)) < 80
-          OR TRIM(description) ~* '^(log in|frontpage|dark mode|general\\s+frontpage|join\\s+remote\\s+ok|join\\s+log\\s+in|sign up\\s+to|create account|forgot password|please\\s+(enable|accept)|cookie\\s+(policy|notice)|hire remote workers\\s+post|learn the skills employers|enhance your skills with courses)'
-          OR NOT (description ~* 'role|responsibilit|requirement|qualif|experience|skill|candidate|position|engineer|developer|designer|manager|team|project|work|what you|what we|about the role|must have|you will|we are looking|join our|join us|salary|compensation|benefit|remote')
-        )
-    `;
-
-    const badRows = await this.container.pool.query<{
-      id: string;
-      position: string;
-      preview: string;
-    }>(findBadSql);
-
-    if (badRows.rows.length === 0) {
-      console.log(chalk.green('   ✅ No bad descriptions found\n'));
-      return { updated: 0, cleared: 0 };
-    }
-
-    for (const row of badRows.rows) {
-      console.log(chalk.gray(`     ✗ Clearing: ${row.position} (${row.preview}...)`));
-    }
-
-    const badIds = badRows.rows.map(r => r.id);
-
-    await this.container.pool.query(
-      `UPDATE "Job" SET description = NULL WHERE id = ANY($1)`,
-      [badIds]
-    );
-
-    const cleared = badRows.rows.length;
-    console.log(chalk.green(`\n   ✅ Cleanup complete: ${cleared} descriptions cleared\n`));
-
-    return { updated: 0, cleared };
-  }
 
   async deactivateStaleJobs(days = 30): Promise<number> {
     const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
