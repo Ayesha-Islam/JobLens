@@ -49,15 +49,30 @@ async function fetchAPI<T>(
 
     const data = await response.json();
 
+    if (response.status === 401 && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('joblens:unauthorized'));
+    }
+
     if (!response.ok) {
-      console.error('❌ API Error:', data);
-      throw new Error(data.error || 'Something went wrong');
+      const error = Object.assign(
+        new Error(data.error || 'Something went wrong'),
+        { status: response.status }
+      );
+
+      if (response.status !== 409) {
+        console.error('❌ API Error:', data);
+      }
+
+      throw error;
     }
 
     console.log('✅ API Success:', endpoint);
     return data;
   } catch (error) {
-    console.error(`❌ API Error (${endpoint}):`, error);
+    const status = (error as { status?: number } | null)?.status;
+    if (status !== 409) {
+      console.error(`❌ API Error (${endpoint}):`, error);
+    }
     throw error;
   }
 }
@@ -140,6 +155,39 @@ export async function getCurrentUser(
 ): Promise<ApiResponse<{ id: string; email: string; name: string }>> {
   return fetchAPI('auth/me', {
     headers: authHeaders(token),
+  });
+}
+
+export async function updateProfile(
+  token: string,
+  payload: { name: string }
+): Promise<ApiResponse<{ id: number; email: string; name: string }>> {
+  return fetchAPI('auth/me', {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function changePassword(
+  token: string,
+  payload: { currentPassword: string; newPassword: string }
+): Promise<ApiResponse<{ updated: boolean }>> {
+  return fetchAPI('auth/change-password', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteAccount(
+  token: string,
+  payload: { password: string }
+): Promise<ApiResponse<{ deleted: boolean }>> {
+  return fetchAPI('auth/me', {
+    method: 'DELETE',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
   });
 }
 

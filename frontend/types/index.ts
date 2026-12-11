@@ -59,8 +59,8 @@ export interface User {
 }
 
 export interface SavedJob {
-  id: string;
-  userId: string;
+  id: number;
+  userId: number;
   jobId: string;
   job: Job;
   savedAt: Date | string;

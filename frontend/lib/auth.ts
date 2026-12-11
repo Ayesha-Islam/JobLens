@@ -104,7 +104,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   session: {
     strategy: 'jwt',
 
-    maxAge: 24 * 60 * 60,
+    maxAge: 365 * 24 * 60 * 60,
+
+    updateAge: 24 * 60 * 60,
   },
 
   secret: process.env.NEXTAUTH_SECRET,

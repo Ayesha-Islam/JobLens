@@ -106,11 +106,14 @@ export function AddApplicationDialog({
       }
     } catch (err) {
       console.error('Error creating application:', err);
-      setError(
-        err instanceof Error && err.message.includes('already')
-          ? 'This job is already in your applications.'
-          : 'Failed to add application.'
-      );
+      const status = (err as { status?: number } | null)?.status;
+
+      if (status === 409) {
+        onClose();
+        return;
+      }
+
+      setError('Failed to add application.');
     } finally {
       setSaving(false);
     }

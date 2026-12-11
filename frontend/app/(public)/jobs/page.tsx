@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { BrowseJobs } from '@/components/BrowseJobs';
 import {
+  createApplication,
   getJobs,
   getSavedJobs,
   saveJob,
@@ -120,6 +121,20 @@ function JobsPageContent() {
     }
   };
 
+  const handleApplyJob = (job: Job): boolean => {
+    if (!backendToken) {
+      router.push('/login');
+      return false;
+    }
+
+    createApplication(backendToken, { jobId: job.id }).catch((error) => {
+      if ((error as { status?: number } | null)?.status === 409) return;
+      console.error('Failed to track application:', error);
+    });
+
+    return true;
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -159,6 +174,7 @@ function JobsPageContent() {
       initialTotalPages={initialTotalPages}
       initialPage={initialPage}
       onSaveJob={handleSaveJob}
+      onApplyJob={handleApplyJob}
       savedJobs={savedJobs}
       onNavigateToSaved={() => router.push('/saved-jobs')}
       isLoggedIn={isLoggedIn}

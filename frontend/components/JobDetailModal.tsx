@@ -32,6 +32,7 @@ interface JobDetailModalProps {
   isSaveLoading?: boolean;
   showSaveButton?: boolean;
   onSave?: () => void;
+  onApply?: () => boolean;
   onClose: () => void;
 }
 
@@ -41,6 +42,7 @@ export function JobDetailModal({
   isSaveLoading = false,
   showSaveButton = true,
   onSave,
+  onApply,
   onClose,
 }: JobDetailModalProps) {
   const applyUrl = safeHttpUrl(job.url);
@@ -241,6 +243,10 @@ export function JobDetailModal({
                 href={applyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(event) => {
+                  const allowed = onApply ? onApply() !== false : true;
+                  if (!allowed) event.preventDefault();
+                }}
                 className="flex items-center justify-center gap-2"
               >
                 Apply Now

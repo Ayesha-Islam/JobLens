@@ -56,6 +56,7 @@ interface JobCardProps {
   isSaveLoading?: boolean;
   showSaveButton?: boolean;
   onSave?: () => void;
+  onApply?: () => boolean;
   onClick: () => void;
   compact?: boolean;
   searchTerms?: string[];
@@ -67,6 +68,7 @@ export function JobCard({
   isSaveLoading = false,
   showSaveButton = true,
   onSave,
+  onApply,
   onClick,
   compact = false,
   searchTerms = [],
@@ -189,7 +191,10 @@ export function JobCard({
               onClick={(e) => {
                 e.stopPropagation();
 
-                if (applyUrl) {
+                if (!applyUrl) return;
+
+                const allowed = onApply ? onApply() !== false : true;
+                if (allowed) {
                   window.open(applyUrl, '_blank', 'noopener,noreferrer');
                 }
               }}

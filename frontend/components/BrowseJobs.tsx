@@ -30,6 +30,7 @@ interface BrowseJobsProps {
   initialTotalPages?: number;
   initialPage?: number;
   onSaveJob: (jobId: string) => void;
+  onApplyJob: (job: Job) => boolean;
   savedJobs: Set<string>;
   onNavigateToSaved: () => void;
   isLoggedIn: boolean;
@@ -43,6 +44,7 @@ export function BrowseJobs({
   initialTotalPages,
   initialPage,
   onSaveJob,
+  onApplyJob,
   savedJobs,
   initialSearch = '',
   showFilters,
@@ -282,6 +284,7 @@ export function BrowseJobs({
             job={selectedJob}
             isSaved={savedJobs.has(selectedJob.id)}
             onSave={() => onSaveJob(selectedJob.id)}
+            onApply={() => onApplyJob(selectedJob)}
             onClose={() => setSelectedJob(null)}
           />
         )}
@@ -330,6 +333,7 @@ export function BrowseJobs({
                       job={job}
                       isSaved={savedJobs.has(job.id)}
                       onSave={() => onSaveJob(job.id)}
+                      onApply={() => onApplyJob(job)}
                       onClick={() => setSelectedJob(job)}
                       searchTerms={[searchQuery, locationQuery]}
                     />
@@ -343,6 +347,7 @@ export function BrowseJobs({
                         job={job}
                         isSaved={savedJobs.has(job.id)}
                         onSave={() => onSaveJob(job.id)}
+                        onApply={() => onApplyJob(job)}
                         onClick={() => setSelectedJob(job)}
                         compact
                         searchTerms={[searchQuery, locationQuery]}
