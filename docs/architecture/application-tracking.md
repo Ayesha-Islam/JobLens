@@ -78,6 +78,8 @@ frontend/lib/applications.ts
 
 The page provides:
 
+- a **Saved** tab alongside **Applications**; `/saved-jobs` redirects to
+  `/applications?tab=saved`;
 - summary counts: total, in progress, offers, closed;
 - status tabs with counts;
 - search over role, company, and location;

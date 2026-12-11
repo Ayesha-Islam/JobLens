@@ -8,8 +8,8 @@ service-level guarantee.
 
 | Check | Result | Command |
 |---|---:|---|
-| Backend test files | 27 passed | `cd api && npm test` |
-| Backend tests | 208 passed | `cd api && npm test` |
+| Backend test files | 30 passed | `cd api && npm test` |
+| Backend tests | 227 passed | `cd api && npm test` |
 | Backend TypeScript compiler check (`tsc --noEmit`) | Passed | `cd api && npm run build` |
 | Frontend TypeScript check | Passed | `cd frontend && npm run type-check` |
 | Frontend lint | Passed (0 errors) | `cd frontend && npm run lint` |
