@@ -38,8 +38,6 @@ services:
       NODE_ENV: production
       PORT: 3000
       AUTH_TRUST_HOST: "true"
-      AUTH_URL: ${NEXTAUTH_URL:?NEXTAUTH_URL must be set}
-      NEXTAUTH_URL: ${NEXTAUTH_URL:?NEXTAUTH_URL must be set}
       INTERNAL_API_URL: ${INTERNAL_API_URL:?INTERNAL_API_URL must be set}
       AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET must be set}
       NEXTAUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET must be set}
