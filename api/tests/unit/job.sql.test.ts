@@ -10,25 +10,25 @@ function createPoolMock(rows: any[] = [], total = 0) {
 }
 
 describe('queryJobs', () => {
-  it('uses postedAt DESC NULLS LAST for recent jobs', async () => {
+  it('uses postedAt DESC for recent jobs', async () => {
     const pool = createPoolMock([], 0);
 
     await queryJobs(pool as any, 1, 20, { sortBy: 'recent' });
 
     const dataSql = pool.query.mock.calls[0][0];
 
-    expect(dataSql).toContain('"postedAt" DESC NULLS LAST');
+    expect(dataSql).toContain('"postedAt" DESC');
     expect(dataSql).toContain('"createdAt" DESC');
   });
 
-  it('uses postedAt ASC NULLS LAST for oldest jobs', async () => {
+  it('uses postedAt ASC for oldest jobs', async () => {
     const pool = createPoolMock([], 0);
 
     await queryJobs(pool as any, 1, 20, { sortBy: 'oldest' });
 
     const dataSql = pool.query.mock.calls[0][0];
 
-    expect(dataSql).toContain('"postedAt" ASC NULLS LAST');
+    expect(dataSql).toContain('"postedAt" ASC');
     expect(dataSql).toContain('"createdAt" ASC');
   });
 
@@ -39,7 +39,18 @@ describe('queryJobs', () => {
 
     const dataSql = pool.query.mock.calls[0][0];
 
-    expect(dataSql).toContain('"postedAt" DESC NULLS LAST');
+    expect(dataSql).toContain('"postedAt" DESC');
+  });
+
+  it('returns a description preview instead of every column', async () => {
+    const pool = createPoolMock([], 0);
+
+    await queryJobs(pool as any, 1, 20, {});
+
+    const dataSql = pool.query.mock.calls[0][0];
+
+    expect(dataSql).toContain('LEFT("description", 400) AS "description"');
+    expect(dataSql).not.toContain('SELECT *');
   });
 
   it('applies search, company, location, type, and source filters', async () => {

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { PrismaClient, Prisma, User } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 import { env } from '../config';
 import crypto from 'crypto';
 import { sendVerificationEmail, sendPasswordResetEmail, } from '../services/email.service';
@@ -61,18 +61,19 @@ export class AuthController {
         .update(verificationToken)
         .digest('hex');
       const verificationExpires = new Date(Date.now() + 15 * 60 * 1000);
-      let user: User;
+      const hashedPassword = await bcrypt.hash(password, 10);
       if (existingUser) {
-        user = await this.db.user.update({
+        await this.db.user.update({
           where: { id: existingUser.id },
           data: {
+            name: normalizedName,
+            password: hashedPassword,
             verificationToken: hashedVerificationToken,
             verificationExpires,
           },
         });
       } else {
-        const hashedPassword = await bcrypt.hash(password, 10);
-        user = await this.db.user.create({
+        await this.db.user.create({
           data: {
             email: normalizedEmail,
             password: hashedPassword,
@@ -229,7 +230,7 @@ export class AuthController {
       const token = jwt.sign(
         { id: user.id, email: user.email, tokenVersion: user.tokenVersion },
         env.JWT_SECRET,
-        { expiresIn: '365d' }
+        { expiresIn: '60d' }
       );
 
       return res.status(200).json({
@@ -333,7 +334,7 @@ export class AuthController {
   }
   async resetPassword(req: Request, res: Response) {
     try {
-      const { token, password } = req.body;
+      const { token, password, logoutAllSessions } = req.body;
 
       if (
         !token ||
@@ -353,6 +354,18 @@ export class AuthController {
           error: 'Password must be at least 8 characters long.',
         });
       }
+
+      if (
+        logoutAllSessions !== undefined &&
+        typeof logoutAllSessions !== 'boolean'
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: 'logoutAllSessions must be a boolean.',
+        });
+      }
+
+      const revokeAllSessions = logoutAllSessions !== false;
 
       const hashedResetToken = crypto
         .createHash('sha256')
@@ -394,6 +407,7 @@ export class AuthController {
           passwordResetExpires: null,
           authTicket: hashedAuthTicket,
           authTicketExpires,
+          ...(revokeAllSessions ? { tokenVersion: { increment: 1 } } : {}),
         },
       });
 
@@ -478,7 +492,7 @@ export class AuthController {
       const token = jwt.sign(
         { id: user.id, email: user.email, tokenVersion: user.tokenVersion },
         env.JWT_SECRET,
-        { expiresIn: '365d' }
+        { expiresIn: '60d' }
       );
 
       return res.status(200).json({

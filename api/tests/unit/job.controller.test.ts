@@ -144,6 +144,23 @@ describe('JobController', () => {
         });
     });
 
+    it('GET jobs rejects an invalid type with 400', async () => {
+        const req: any = {
+            query: {
+                type: 'GARBAGE',
+            },
+        };
+
+        await controller.getJobs(req, res as any, next);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            success: false,
+            error: 'Invalid job type',
+        });
+        expect(jobService.getJobs).not.toHaveBeenCalled();
+    });
+
     it('searchJobs requires q', async () => {
         const req: any = {
             query: {},

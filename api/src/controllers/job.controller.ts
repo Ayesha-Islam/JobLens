@@ -4,6 +4,8 @@ import { JobFilters, JobType, ApiResponse, PaginatedResponse, Job } from '../typ
 import { parsePagination } from '../lib/pagination';
 import chalk from 'chalk';
 
+const JOB_TYPE_VALUES = Object.values(JobType) as string[];
+
 export class JobController {
   constructor(private jobService: JobService) { }
 
@@ -26,6 +28,16 @@ export class JobController {
       }
 
       if (req.query.type && req.query.type !== 'ALL') {
+        if (
+          typeof req.query.type !== 'string' ||
+          !JOB_TYPE_VALUES.includes(req.query.type)
+        ) {
+          res.status(400).json({
+            success: false,
+            error: 'Invalid job type',
+          });
+          return;
+        }
         filters.type = req.query.type as JobType;
       }
 

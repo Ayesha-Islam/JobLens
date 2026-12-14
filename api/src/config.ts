@@ -12,6 +12,7 @@ export interface Env {
   DB_POOL_IDLE_TIMEOUT_MS?: string;
   DB_POOL_CONNECTION_TIMEOUT_MS?: string;
   DB_SSL?: string;
+  TRUST_PROXY?: string;
   JWT_SECRET: string;
   ADMIN_EMAILS?: string;
   ENABLE_SCHEDULER: boolean;
@@ -25,6 +26,24 @@ const missing = (key: string): never => {
   throw new Error(`Missing required environment variable: ${key}`);
 };
 
+export type TrustProxySetting = boolean | number | string | string[];
+
+export function parseTrustProxy(value: string | undefined): TrustProxySetting {
+  const raw = value?.trim();
+  if (!raw) return false;
+
+  const lower = raw.toLowerCase();
+  if (lower === 'true') return true;
+  if (lower === 'false') return false;
+
+  if (/^\d+$/.test(raw)) return Number.parseInt(raw, 10);
+
+  const entries = raw.split(',').map(entry => entry.trim()).filter(Boolean);
+  if (entries.length === 0) return false;
+
+  return entries.length === 1 ? entries[0] : entries;
+}
+
 export const env: Env = {
   NODE_ENV: (process.env.NODE_ENV as Env['NODE_ENV']) ?? 'development',
   PORT: process.env.PORT ?? '3001',
@@ -35,6 +54,7 @@ export const env: Env = {
   DB_POOL_IDLE_TIMEOUT_MS: process.env.DB_POOL_IDLE_TIMEOUT_MS,
   DB_POOL_CONNECTION_TIMEOUT_MS: process.env.DB_POOL_CONNECTION_TIMEOUT_MS,
   DB_SSL: process.env.DB_SSL,
+  TRUST_PROXY: process.env.TRUST_PROXY,
   JWT_SECRET: process.env.JWT_SECRET ?? missing('JWT_SECRET'),
   ADMIN_EMAILS: process.env.ADMIN_EMAILS,
   EMAIL_USER: process.env.EMAIL_USER ?? missing('EMAIL_USER'),
@@ -89,5 +109,4 @@ pool.on('connect', () => {
 
 pool.on('error', (err) => {
   console.error('Unexpected error on idle pool client:', err);
-  process.exit(-1);
 });

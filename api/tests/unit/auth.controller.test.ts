@@ -44,6 +44,7 @@ describe('AuthController', () => {
                 create: vi.fn(),
                 findUnique: vi.fn(),
                 update: vi.fn(),
+                updateMany: vi.fn(),
                 delete: vi.fn(),
             },
         };
@@ -166,6 +167,41 @@ describe('AuthController', () => {
             success: true,
             message: 'Registration successful. Please check your email to verify your account.',
         });
+    });
+
+    it('register refreshes pending credentials for an unverified account', async () => {
+        vi.mocked(bcrypt.hash).mockResolvedValue('new_hash' as never);
+
+        db.user.findUnique.mockResolvedValue({
+            id: 1,
+            email: 'ayesha@example.com',
+            name: 'Old Name',
+            emailVerified: null,
+        });
+        db.user.update.mockResolvedValue({ id: 1 });
+
+        const req: any = {
+            body: {
+                email: 'ayesha@example.com',
+                password: 'corrected-password',
+                name: 'Ayesha Islam',
+            },
+        };
+
+        await controller.register(req, res as any);
+
+        expect(bcrypt.hash).toHaveBeenCalledWith('corrected-password', 10);
+        expect(db.user.update).toHaveBeenCalledWith({
+            where: { id: 1 },
+            data: expect.objectContaining({
+                name: 'Ayesha Islam',
+                password: 'new_hash',
+                verificationToken: expect.any(String),
+                verificationExpires: expect.any(Date),
+            }),
+        });
+        expect(db.user.create).not.toHaveBeenCalled();
+        expect(res.status).toHaveBeenCalledWith(201);
     });
 
     it('register handles duplicate email', async () => {
@@ -318,7 +354,7 @@ describe('AuthController', () => {
             },
             env.JWT_SECRET,
             {
-                expiresIn: '365d',
+                expiresIn: '60d',
             }
         );
 
@@ -363,5 +399,67 @@ describe('AuthController', () => {
             success: false,
             error: 'Unauthorized',
         });
+    });
+
+    it('resetPassword revokes existing sessions by default', async () => {
+        vi.mocked(bcrypt.hash).mockResolvedValue('hashed_password' as never);
+        db.user.updateMany.mockResolvedValue({ count: 1 });
+
+        const req: any = {
+            body: {
+                token: 'raw-reset-token',
+                password: 'new-password',
+            },
+        };
+
+        await controller.resetPassword(req, res as any);
+
+        expect(db.user.updateMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({
+                    password: 'hashed_password',
+                    tokenVersion: { increment: 1 },
+                }),
+            })
+        );
+        expect(res.status).toHaveBeenCalledWith(200);
+    });
+
+    it('resetPassword keeps existing sessions when the user opts out', async () => {
+        vi.mocked(bcrypt.hash).mockResolvedValue('hashed_password' as never);
+        db.user.updateMany.mockResolvedValue({ count: 1 });
+
+        const req: any = {
+            body: {
+                token: 'raw-reset-token',
+                password: 'new-password',
+                logoutAllSessions: false,
+            },
+        };
+
+        await controller.resetPassword(req, res as any);
+
+        const updateData = db.user.updateMany.mock.calls[0][0].data;
+        expect(updateData.tokenVersion).toBeUndefined();
+        expect(res.status).toHaveBeenCalledWith(200);
+    });
+
+    it('resetPassword rejects a non-boolean logoutAllSessions', async () => {
+        const req: any = {
+            body: {
+                token: 'raw-reset-token',
+                password: 'new-password',
+                logoutAllSessions: 'yes',
+            },
+        };
+
+        await controller.resetPassword(req, res as any);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({
+            success: false,
+            error: 'logoutAllSessions must be a boolean.',
+        });
+        expect(db.user.updateMany).not.toHaveBeenCalled();
     });
 });

@@ -45,9 +45,9 @@ export async function queryJobs(
   const whereClause = conditions.join(' AND ');
 
   const orderByMap: Record<string, string> = {
-    recent: '"postedAt" DESC NULLS LAST, "createdAt" DESC',
-    oldest: '"postedAt" ASC NULLS LAST, "createdAt" ASC',
-    salary: 'COALESCE("salaryMax", "salaryMin") DESC NULLS LAST, "postedAt" DESC NULLS LAST, "createdAt" DESC',
+    recent: '"postedAt" DESC, "createdAt" DESC',
+    oldest: '"postedAt" ASC, "createdAt" ASC',
+    salary: 'COALESCE("salaryMax", "salaryMin") DESC NULLS LAST, "postedAt" DESC, "createdAt" DESC',
   };
   const orderBy = orderByMap[filters.sortBy ?? 'recent'] ?? orderByMap.recent;
 
@@ -55,7 +55,21 @@ export async function queryJobs(
 
   params.push(limit, offset);
   const dataSql = `
-    SELECT *
+    SELECT
+      "id",
+      "company",
+      "position",
+      "location",
+      "salary",
+      "type",
+      "url",
+      "source",
+      LEFT("description", 400) AS "description",
+      "isActive",
+      "postedAt",
+      "scrapedAt",
+      "createdAt",
+      "updatedAt"
     FROM   "Job"
     WHERE  ${whereClause}
     ORDER  BY ${orderBy}

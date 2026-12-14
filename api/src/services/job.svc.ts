@@ -43,7 +43,7 @@ export class JobService {
     const cached = await this.cache.get<PaginatedResponse<Job>>(cacheKey);
     if (cached) {
       console.log(chalk.gray('   📦 Cache hit'));
-      return this.sanitizeJobPageForResponse(cached);
+      return cached;
     }
 
     const result = this.sanitizeJobPageForResponse(
@@ -58,7 +58,7 @@ export class JobService {
     const cacheKey = this.cache.generateKey('job', { id });
 
     const cached = await this.cache.get<Job>(cacheKey);
-    if (cached) return this.sanitizeJobForResponse(cached);
+    if (cached) return cached;
 
     const job = await this.container.db.job.findUnique({ where: { id } });
 

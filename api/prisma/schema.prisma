@@ -39,6 +39,7 @@ model Job {
   @@index([source])
   @@index([createdAt])
   @@index([isActive])
+  @@index([isActive, postedAt, createdAt])
   @@index([companyKey])
   @@index([positionKey])
   @@index([locationKey])

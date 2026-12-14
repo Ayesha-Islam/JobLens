@@ -69,8 +69,9 @@ describe('HealthController', () => {
 
         await controller.check(req, res as any);
 
+        expect(res.status).toHaveBeenCalledWith(503);
         expect(res.json).toHaveBeenCalledWith({
-            success: true,
+            success: false,
             data: {
                 status: 'unhealthy',
                 timestamp: expect.any(String),
@@ -95,8 +96,9 @@ describe('HealthController', () => {
 
         await controller.check(req, res as any);
 
+        expect(res.status).toHaveBeenCalledWith(503);
         expect(res.json).toHaveBeenCalledWith({
-            success: true,
+            success: false,
             data: {
                 status: 'unhealthy',
                 timestamp: expect.any(String),

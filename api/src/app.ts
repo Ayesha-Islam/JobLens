@@ -7,10 +7,11 @@ import container from './container';
 import chalk from 'chalk';
 import { createRoutes } from './routes';
 import { globalLimiter } from './middleware/rate-limit';
+import { env, parseTrustProxy } from './config';
 
 const app: Express = express();
 
-app.set('trust proxy', 1);
+app.set('trust proxy', parseTrustProxy(env.TRUST_PROXY));
 app.use(helmet());
 app.use(cors({
   origin: process.env.NODE_ENV === 'development'

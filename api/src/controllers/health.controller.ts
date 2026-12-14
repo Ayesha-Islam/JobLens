@@ -10,8 +10,10 @@ export class HealthController {
     try {
       const healthStatus = await this.container.healthCheck();
       
+      const healthy = healthStatus.database && healthStatus.cache;
+
       const healthData: HealthCheckResponse = {
-        status: (healthStatus.database && healthStatus.cache) ? 'healthy' : 'unhealthy',
+        status: healthy ? 'healthy' : 'unhealthy',
         timestamp: new Date().toISOString(),
         uptime: process.uptime(),
         database: {
@@ -23,11 +25,11 @@ export class HealthController {
       };
 
       const response: ApiResponse<HealthCheckResponse> = {
-        success: true,
+        success: healthy,
         data: healthData
       };
 
-      res.json(response);
+      res.status(healthy ? 200 : 503).json(response);
     } catch (error) {
       console.error(chalk.red('❌ Health check failed:'), error);
       res.status(503).json({

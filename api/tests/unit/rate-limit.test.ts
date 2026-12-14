@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRateLimit } from '../../src/middleware/rate-limit';
+import { parseTrustProxy } from '../../src/config';
 
 function createRequest(ip = '203.0.113.10') {
   return { ip, socket: {} } as any;
@@ -64,6 +65,22 @@ describe('createRateLimit', () => {
     expect(third.body).toEqual({ success: false, error: 'Too many requests' });
     expect(third.headers['Retry-After']).toBeDefined();
     expect(next).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not trust forwarded headers unless configured', () => {
+    expect(parseTrustProxy(undefined)).toBe(false);
+    expect(parseTrustProxy('')).toBe(false);
+    expect(parseTrustProxy('false')).toBe(false);
+  });
+
+  it('accepts explicit trust-proxy configurations', () => {
+    expect(parseTrustProxy('true')).toBe(true);
+    expect(parseTrustProxy('2')).toBe(2);
+    expect(parseTrustProxy('loopback')).toBe('loopback');
+    expect(parseTrustProxy('loopback, 10.0.0.1')).toEqual([
+      'loopback',
+      '10.0.0.1',
+    ]);
   });
 
   it('skips counting when RATE_LIMIT_DISABLED is true', () => {

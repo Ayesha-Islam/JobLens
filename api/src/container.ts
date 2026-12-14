@@ -43,17 +43,6 @@ export class Container {
     this._adminController = new AdminController(this);
 
     console.log(chalk.green('✓ Container initialized'));
-    this.testConnection();
-  }
-
-  private async testConnection(): Promise<void> {
-    try {
-      await this._db.$connect();
-      console.log('✅ Database connected successfully');
-    } catch (error) {
-      console.error('❌ Database connection failed:', error);
-      throw error;
-    }
   }
 
   static getInstance(): Container {
