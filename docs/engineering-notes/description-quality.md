@@ -19,9 +19,9 @@ The failure signatures were source-specific:
 - an enrichment request could be worse than the usable listing description it
   was meant to replace.
 
-Those signatures are encoded and tested in
-`api/src/services/job.processor.ts`, including authentication-wall, navigation,
-Cloudflare, keyword, word-count, and source-policy checks.
+Those signatures are encoded and tested in `api/src/pipeline/validation.ts`,
+`api/src/pipeline/description.ts`, and `api/src/pipeline/enrich.ts`; the
+`JobProcessor` in `api/src/services/job.processor.ts` applies them.
 
 ## The change
 

@@ -31,6 +31,8 @@ boundary if concurrent writers race.
 Relevant code:
 
 - `api/src/services/job.processor.ts`
+- `api/src/repositories/job.mapper.ts`
+- `api/src/repositories/job.repository.ts`
 - `api/src/services/job.svc.ts`
 - `api/prisma/schema.prisma`
 

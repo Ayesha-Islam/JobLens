@@ -38,9 +38,10 @@ The operational checks are now separate:
 3. verify that the shared container supplies both `db` and `pool`;
 4. classify provider DNS failures separately from database/container failures.
 
-Redis is handled differently in the standalone command: its initial connection
-failure is caught and cache operations become no-ops, so scraping can still
-persist through PostgreSQL.
+Redis is handled differently in the standalone command: `REDIS_URL` is still
+required to construct the cache client, but an initial connection failure is
+caught and cache operations become no-ops, so scraping can still persist
+through PostgreSQL.
 
 ## Evidence in the current tree
 
@@ -48,6 +49,7 @@ persist through PostgreSQL.
 - `api/src/services/job.svc.ts` reads both `container.db` and `container.pool`.
 - `api/src/repositories/job.repository.ts` owns persistence writes.
 - `api/src/config.ts` creates the shared `pg.Pool` from `DATABASE_URL`.
+- `api/src/lib/prisma.ts` reuses that same `pg.Pool` for the Prisma adapter.
 - `api/tests/unit/job.svc.test.ts` exercises the service with explicit database
   collaborators.
 

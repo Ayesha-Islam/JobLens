@@ -55,7 +55,10 @@ Authorization: Bearer <backend-token>
 - requires a two-word full name;
 - requires a password of at least eight characters;
 - hashes the password with bcrypt before persistence;
-- returns public user fields without the password hash.
+- returns only a success message; the password is stored as a bcrypt hash and no
+  token or session is issued;
+- re-registering an email that is still unverified refreshes the pending name,
+  password, and verification link.
 
 Registration does not automatically create a NextAuth session. The user signs in after registration.
 
@@ -66,6 +69,9 @@ time, and `requireAuth` compares it with the stored value on each request.
 
 - Changing a password increments `tokenVersion`, which invalidates every
   previously issued JWT immediately.
+- Password reset increments `tokenVersion` by default, which signs the user out
+  of every other session. The user can opt out to keep existing sessions valid;
+  the new session is signed in either way.
 - Deleting the account removes the row, so all tokens fail the lookup.
 - Name changes do not bump the version; existing tokens stay valid.
 
@@ -76,8 +82,8 @@ the cost of real revocation.
 
 The backend token and the frontend session both stay valid as long as the user keeps using the app:
 
-- the Express API signs backend JWTs with `expiresIn: "365d"`;
-- NextAuth uses a JWT session with `maxAge: 365 * 24 * 60 * 60` and rolls it forward every 24 hours through `updateAge`.
+- the Express API signs backend JWTs with `expiresIn: "60d"`;
+- NextAuth uses a JWT session with `maxAge: 60 * 24 * 60 * 60` and rolls it forward every 24 hours through `updateAge`.
 
 The frontend never re-mints the backend token, so the session lifetime must not exceed the token lifetime. Revocation is handled by `tokenVersion`: a password change invalidates every previously issued backend JWT immediately. If the API still rejects a token, the client dispatches `joblens:unauthorized` and signs the user out instead of failing silently.
 

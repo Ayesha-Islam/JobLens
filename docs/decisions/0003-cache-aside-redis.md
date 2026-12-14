@@ -23,7 +23,8 @@ Use Redis as a cache-aside layer:
 PostgreSQL remains the only durable authority. After the API has started,
 Redis operation failures fall back to the database or make cache writes no-ops.
 The current API bootstrap still treats failure of the initial Redis connection
-as fatal; the standalone scraper catches that failure and continues.
+as fatal; the standalone scraper continues after a failed cache connection once
+`REDIS_URL` is configured.
 
 Current TTLs are 300 seconds for job lists, 600 seconds for job detail, and
 1,800 seconds for statistics.

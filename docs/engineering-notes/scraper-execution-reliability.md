@@ -19,10 +19,11 @@ so a failed source does not prevent the remaining sequence from running.
 Browser pages and browser instances are closed in `finally` paths. CLI shutdown
 also disconnects database and cache clients.
 
-The daily scheduler adds an in-memory `isRunning` guard. The admin controller
-uses `runOne()` when a source is supplied and `runAll()` otherwise, but it does
-not yet share the scheduler's guard. Admin routes
-require authentication plus the `ADMIN_EMAILS` allowlist.
+The daily scheduler and the admin controller both run work through the same
+in-memory `withScrapeLock` guard, so overlapping runs in one process are
+rejected with `409`. The admin controller uses `runOne()` when a source is
+supplied and `runAll()` otherwise. Admin routes require authentication plus the
+`ADMIN_EMAILS` allowlist.
 
 ## Why this is stronger
 

@@ -25,10 +25,10 @@ The main implementation is split between:
 - `api/src/domain/`: the shared job, scrape, and job-type contracts.
 - `api/src/scrapers/`: provider adapters, HTTP helpers, the source registry, and
   `ScraperManager` run orchestration.
-- `api/src/pipeline/`: description cleaning, validation, eligibility, enrichment,
-  and the `JobProcessor` façade.
+- `api/src/pipeline/`: description cleaning, validation, eligibility, and
+  enrichment.
 - `api/src/repositories/`: Prisma persistence and record mapping.
-- `api/src/services/`: cache-aware use cases.
+- `api/src/services/`: cache-aware use cases and the `JobProcessor` façade.
 - `api/prisma/schema.prisma`: database-level uniqueness.
 
 ## Provider adapters
@@ -40,8 +40,9 @@ because experimental sources should not silently become production
 dependencies.
 
 Each adapter owns selectors, pagination rules, source naming, and source URLs.
-It should not redefine global identity, validation, salary parsing, or
-description-cleaning rules; those live in `api/src/pipeline/`.
+It should not redefine shared rules: validation and description/eligibility
+policy live in `api/src/pipeline/`, salary and location helpers in
+`api/src/lib/`, and job identity in `api/src/repositories/`.
 
 To add a source, follow [Adding a provider](../guides/adding-a-provider.md).
 
@@ -68,9 +69,9 @@ scheduler or queue.
 ## Validation
 
 The processor rejects records that cannot support the product's core use case.
-Required structural fields include a usable title, company, location, source,
-and application URL. URL checks and field-length checks prevent malformed
-records from reaching persistence.
+Required structural fields include a usable title, company, source, and
+application URL; location is optional. URL checks and field-length checks
+prevent malformed records from reaching persistence.
 
 Validation is intentionally earlier than deduplication. A malformed listing
 should not participate in identity decisions or overwrite a valid record.

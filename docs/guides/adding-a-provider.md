@@ -74,7 +74,8 @@ environment flag following the `ENABLE_EXPERIMENTAL_SOURCES` pattern.
 
 ## 4. Define source-aware processing
 
-Review the source policies in `api/src/services/job.processor.ts`. Add a policy
+Review the source policies (`SOURCE_POLICIES`) in `api/src/pipeline/enrich.ts`.
+Add a policy
 only if this provider differs from the safe defaults:
 
 - whether detail-page enrichment is appropriate;

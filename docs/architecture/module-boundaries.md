@@ -8,7 +8,7 @@ api/src/
   domain/          shared job, scrape, and job-type contracts
   scrapers/        source adapters, HTTP, registry, manager
     sources/       one file per provider
-  pipeline/        description, validation, enrichment, processor façade
+  pipeline/        description, validation, eligibility, enrichment
   repositories/    Prisma reads/writes and record mapping
   services/        cache-aware use cases
   controllers/     HTTP request/response translation
@@ -22,14 +22,17 @@ api/src/
 
 - `domain` imports no service, repository, scraper, pipeline, controller, or
   middleware module.
-- `scrapers` do not import repositories, Prisma, or Express. A source adapter
-  may import the domain, HTTP helpers, job builder, and base class.
-- `pipeline` owns validation and enrichment. Only `pipeline/enrich.ts` may
-  import Puppeteer.
-- `repositories` own Prisma access. They do not import controllers, scrapers, or
-  HTTP concerns.
-- `services` orchestrate repositories, cache, and pipeline behavior.
-- `controllers` translate HTTP only. They delegate to services.
+- `scrapers` do not import `@prisma/client`, Express, or repositories. The
+  manager persists scrape logs through `lib/prisma`; a source adapter may
+  import the domain, HTTP helpers, job builder, and base class.
+- `pipeline` owns validation and enrichment. Inside `pipeline`, only
+  `enrich.ts` may import Puppeteer; `scrapers/base.ts` owns the browser wrapper
+  for source adapters.
+- `repositories` own Prisma persistence and record mapping; they do not
+  translate HTTP. They receive the shared container for database access.
+- `services` orchestrate persistence, cache, and pipeline behavior.
+- `controllers` translate HTTP and delegate to services. The admin controller
+  also drives the scraper manager for operational routes.
 - `cli` wires dependencies and exits. It contains no provider or pipeline logic.
 
 ## Checks

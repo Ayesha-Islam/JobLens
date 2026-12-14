@@ -46,8 +46,10 @@ Costs:
 ## Evidence
 
 - Constraint: `api/prisma/schema.prisma`
-- Key construction and processing: `api/src/services/job.processor.ts`
-- Persistence: `api/src/services/job.svc.ts`
+- Key construction and processing: `api/src/services/job.processor.ts`,
+  `api/src/repositories/job.mapper.ts`
+- Persistence: `api/src/services/job.svc.ts`,
+  `api/src/repositories/job.repository.ts`
 
 ## Revisit when
 

@@ -21,14 +21,17 @@ SQL for:
 
 - case-insensitive text matching with `ILIKE`;
 - optional source, location, company, and employment filters;
-- deterministic ordering;
+- a 400-character `description` preview (the detail endpoint carries the full
+  text);
+- deterministic ordering backed by a composite
+  `(isActive, postedAt, createdAt)` index;
 - `LIMIT` and `OFFSET` pagination;
 - result counts that match the active filters.
 
-The controller parses pagination values and accepts recognized filter/sort
-fields before building SQL. It does **not** currently cap `page` or `limit` to
-safe maximum values; that is a documented hardening gap. User-provided values
-used by the query are passed as parameters, never interpolated into SQL text.
+The controller parses pagination values through `api/src/lib/pagination.ts`,
+which caps `page` at 10,000 and `limit` at 100, and accepts recognized
+filter/sort fields before building SQL. User-provided values used by the query
+are passed as parameters, never interpolated into SQL text.
 
 Prisma remains useful for schema management and conventional CRUD. Raw SQL is
 used where the relational query is easier to audit directly. This division is
@@ -73,8 +76,9 @@ Redis is non-authoritative, but it is not optional for the current API startup:
 `container.connect()` waits for Redis and the server exits when that initial
 connection fails. Once the API has started, job cache reads miss safely and
 cache writes/invalidation become no-ops when Redis disconnects, so PostgreSQL
-still defines read correctness. The standalone scraper also catches an initial
-cache connection failure and continues writing to PostgreSQL.
+still defines read correctness. The standalone scraper still requires
+`REDIS_URL` to construct the cache client, but continues writing to PostgreSQL
+if the connection itself fails.
 
 This design also means:
 
@@ -102,8 +106,8 @@ failure triage.
 
 ## Known limits
 
-- Offset pagination is not ideal for very deep result sets.
-- `page` and `limit` are parsed but not bounded to safe maximum values.
+- Offset pagination is not ideal for very deep result sets; `page` is capped at
+  10,000 and `limit` at 100.
 - `ILIKE` may require indexes or full-text search as data grows.
 - Cache invalidation is broad and uses `KEYS`.
 - There is no external cache hit-rate or query-latency dashboard.

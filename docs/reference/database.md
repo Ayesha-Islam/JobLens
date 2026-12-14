@@ -28,6 +28,10 @@ no separate `Account` model in the current Prisma schema.
 | `position` | `String` | Display value |
 | `location` | `String?` | Display value |
 | `salary` | `String?` | Unstructured source text |
+| `salaryMin` | `Int?` | Parsed salary lower bound |
+| `salaryMax` | `Int?` | Parsed salary upper bound |
+| `salaryCurrency` | `String?` | `USD`, `EUR`, `GBP`, `INR`, or `UNKNOWN` |
+| `salaryPeriod` | `String?` | `YEAR`, `MONTH`, `DAY`, `HOUR`, or `UNKNOWN` |
 | `type` | `JobType` | Defaults to `FULL_TIME` |
 | `url` | `String` | Application or canonical listing URL |
 | `source` | `String` | Stable provider label |
@@ -43,6 +47,7 @@ no separate `Account` model in the current Prisma schema.
 | `locationKey` | `String` | Normalized identity component |
 | `isActive` | `Boolean` | Defaults to `true` |
 | `scrapedAt` | `DateTime` | Latest scrape observation |
+| `lastSeenAt` | `DateTime?` | Last time a scrape observed this job |
 | `createdAt` | `DateTime` | Row creation time |
 | `updatedAt` | `DateTime` | Maintained by Prisma |
 
@@ -55,8 +60,9 @@ UNIQUE(companyKey, positionKey, locationKey)
 This is the final duplicate-prevention boundary. URL is deliberately not unique.
 See [ADR 0002](../decisions/0002-deterministic-deduplication.md).
 
-Indexes exist for source, creation time, active state, and each identity
-component.
+Indexes exist for source, creation time, active state, each identity component,
+`salaryMax`, and `lastSeenAt`. A composite
+`(isActive, postedAt, createdAt)` index supports the default job-list ordering.
 
 ## `ScrapeLog`
 
@@ -86,7 +92,14 @@ Indexes support filtering by source, status, and completion time.
 | `name` | `String` | Display name |
 | `email` | `String` | Unique login identifier |
 | `password` | `String` | bcrypt hash, never plaintext |
-| `tokenVersion` | `Int` | Defaults to `0`; incremented on password change to revoke issued JWTs |
+| `emailVerified` | `DateTime?` | Set when the email address is verified |
+| `verificationToken` | `String?` | SHA-256 hash of the email verification token |
+| `verificationExpires` | `DateTime?` | Verification-token expiry |
+| `authTicket` | `String?` | SHA-256 hash of the short-lived sign-in ticket |
+| `authTicketExpires` | `DateTime?` | Sign-in ticket expiry |
+| `passwordResetToken` | `String?` | SHA-256 hash of the password reset token |
+| `passwordResetExpires` | `DateTime?` | Password reset token expiry |
+| `tokenVersion` | `Int` | Defaults to `0`; incremented on password change and when a password reset chooses to revoke sessions |
 | `createdAt` | `DateTime` | Mapped to `created_at` |
 | `updated_at` | `DateTime` | Mapped to `updated_at` |
 

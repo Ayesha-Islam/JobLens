@@ -9,13 +9,13 @@ service-level guarantee.
 | Check | Result | Command |
 |---|---:|---|
 | Backend test files | 30 passed | `cd api && npm test` |
-| Backend tests | 227 passed | `cd api && npm test` |
+| Backend tests | 235 passed | `cd api && npm test` |
 | Backend TypeScript compiler check (`tsc --noEmit`) | Passed | `cd api && npm run build` |
 | Frontend TypeScript check | Passed | `cd frontend && npm run type-check` |
 | Frontend lint | Passed (0 errors) | `cd frontend && npm run lint` |
 | Frontend tests | 5 passed | `cd frontend && npm test` |
 | Frontend production build | Passed | `cd frontend && npm run build` |
-| Documentation links | 21 files checked; no broken relative links | Local link checker |
+| Documentation links | 22 files checked; no broken relative links | Local link checker |
 
 The test-suite foundation was introduced in
 [`a1bf17d`](https://github.com/Ayesha-Islam/JobLens/commit/a1bf17d30d3d64d69e8d5a8c4bd737f8db26ef3f).
@@ -84,21 +84,14 @@ cd api
 npm run benchmark:descriptions
 ```
 
-The benchmark uses four deterministic synthetic samples, warms up the JavaScript
-runtime, and records the median of eight rounds with 25,000 operations each.
-
-Result from the reviewed environment:
-
-| Field | Value |
-|---|---|
-| Runtime | Node.js v24.19.0, Linux x64 |
-| CPU | Intel Xeon Platinum 8370C |
-| Median round | 368.66 ms for 25,000 operations |
-| Median throughput | 67,813 cleanup operations/second |
-| Measured scope | `cleanDescription()` CPU work only |
+The benchmark uses six deterministic synthetic samples, performs a 1,200-call
+warmup, then records the median of eight rounds with 6,000 `cleanDescription()`
+operations each. It prints JSON containing the runtime, platform, CPU,
+per-round timings, throughput, spread, checksum, and output hash; the repository
+does not assert benchmark numbers of its own.
 
 The benchmark script is
-`api/scripts/benchmark-description-cleaning.ts`.
+`api/src/script/benchmark-description-cleaning.ts`.
 
 ### What this benchmark does not prove
 

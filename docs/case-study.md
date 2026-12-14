@@ -74,7 +74,8 @@ See [ADR 0002](decisions/0002-deterministic-deduplication.md).
 
 Some API/RSS sources already return usable descriptions. Other sources require a detail-page request.
 
-`job.processor.ts` defines source-specific policies for:
+`api/src/pipeline/enrich.ts` defines source-specific policies and
+`job.processor.ts` applies them, covering:
 
 - whether enrichment is enabled;
 - enrichment concurrency;
@@ -124,8 +125,8 @@ See [Authentication](architecture/authentication.md).
 
 The Phase 1 codebase was verified with:
 
-- 17 backend test files;
-- 126 passing backend tests;
+- 30 backend test files;
+- 235 passing backend tests;
 - a successful backend TypeScript compiler check (`tsc --noEmit`);
 - a successful Next.js production build.
 
@@ -175,7 +176,8 @@ states the limits of the included microbenchmark.
 - Cache invalidation uses Redis `KEYS`.
 - Rate limiting is in-process and not shared across replicas.
 - Authentication has no refresh-token, MFA, or account-lockout flow; password reset and email verification are implemented.
-- Backend JWTs are not revoked when a password changes.
+- Backend JWTs are revoked when a password changes. Password reset can either
+  revoke every existing session or keep them signed in, as the user chooses.
 - Application tracking has no reminders, notifications, or pagination.
 - Provider terms, request policies, and `robots.txt` behavior must be reviewed before operating a scraper against any source.
 

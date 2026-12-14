@@ -122,7 +122,7 @@ Docker Compose builds the API and frontend, but PostgreSQL and Redis must be pro
 
 **Current limitations:** external source changes can break scrapers; scraping is sequential; scheduling is process-local; deduplication is not fuzzy; Redis invalidation uses `KEYS`; rate limiting is in-process only; search scalability is unverified.
 
-**Future improvements:** durable queue workers, distributed scheduling, scalable cache invalidation, full-text search, distributed rate limiting, token revocation, stronger account security, and ingestion monitoring.
+**Future improvements:** durable queue workers, distributed scheduling, scalable cache invalidation, full-text search, distributed rate limiting, stronger account security, and ingestion monitoring.
 
 ## Further documentation
 

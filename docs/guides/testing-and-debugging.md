@@ -133,8 +133,9 @@ allowlist.
 
 ## Authentication failures
 
-Decode a development token only in a safe local tool and verify its `sub`,
-`email`, `iat`, and `exp` claims. The backend and NextAuth secrets are separate.
+Decode a development token only in a safe local tool and verify its `id`,
+`email`, `tokenVersion`, `iat`, and `exp` claims. The backend and NextAuth
+secrets are separate.
 A valid user token is not automatically an admin token: its email must also
 appear in `ADMIN_EMAILS`.
 

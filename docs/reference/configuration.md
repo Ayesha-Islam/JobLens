@@ -23,7 +23,7 @@ Replace every secret placeholder. Do not commit any populated `.env` file.
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string used by the application and shared `pg` pool. Use Neon's pooled URL for application traffic. |
 | `DATABASE_URL_UNPOOLED` | Optional direct PostgreSQL connection string used by Prisma CLI operations such as migrations and Studio. Falls back to `DATABASE_URL` when unset. |
-| `JWT_SECRET` | Signs and verifies long-lived backend JWTs (`365d`). Startup fails if it is missing. |
+| `JWT_SECRET` | Signs and verifies backend JWTs (`60d`). Startup fails if it is missing. |
 
 ### Runtime and HTTP
 
@@ -83,6 +83,7 @@ and are not shared between replicas.
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
+| `TRUST_PROXY` | No | `false` | Express `trust proxy` setting. Leave unset unless a trusted reverse proxy strips `X-Forwarded-For`; accepts `true`/`false`, a hop count, or a comma-separated host list. |
 | `RATE_LIMIT_DISABLED` | No | `false` | Bypasses all rate limiters. Intended for tests only. |
 
 ### Redis
@@ -93,8 +94,8 @@ and are not shared between replicas.
 
 The API requires Redis during container startup. After startup, job read
 operations fall back to PostgreSQL and cache writes become no-ops when Redis is
-unavailable. The standalone scraper catches its cache connection failure and
-continues with PostgreSQL.
+unavailable. The standalone scraper still needs `REDIS_URL` to construct the
+cache client, but continues with PostgreSQL if the connection itself fails.
 
 ### PostgreSQL pool
 
@@ -122,7 +123,7 @@ continues with PostgreSQL.
 | `NEXTAUTH_SECRET` | Yes | None | Signs the frontend NextAuth JWT session. |
 | `AUTH_SECRET` | Yes in Compose | None | Root `.env` value that Compose maps to `NEXTAUTH_SECRET`. |
 | `NEXTAUTH_URL` | Recommended | Framework-derived | Public frontend URL. Use `http://localhost:3000` locally. |
-| `AUTH_URL` | Compose only | Derived from `NEXTAUTH_URL` | Auth.js v5 alias set by Compose from `NEXTAUTH_URL`. |
+| `AUTH_URL` | `docker-compose.local.yml` only | Derived from `NEXTAUTH_URL` | Auth.js v5 alias set by the local Compose file from `NEXTAUTH_URL`. |
 | `INTERNAL_API_URL` | Yes in containers | `http://api:3001/api/v1` | Server-side API target used by the Next.js `/api/v1` proxy. Use `http://localhost:3001/api/v1` for local development. |
 | `API_PROXY_TARGET` | No | Derived from `INTERNAL_API_URL` | Explicit override for the Next.js proxy target. |
 | `NODE_ENV` | No | `development` | Frontend runtime mode. |

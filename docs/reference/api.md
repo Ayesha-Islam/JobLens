@@ -68,6 +68,9 @@ The endpoint is also available without the `/api/v1` prefix at `/health`.
 }
 ```
 
+When either dependency check fails, `GET /health` returns HTTP `503` with
+`success: false` and the same `data` envelope (`status: "unhealthy"`).
+
 Related component checks:
 
 | Method | Path | Authentication |
@@ -88,9 +91,12 @@ Authentication: not required.
 | `search` | string | — | Case-insensitive match against position, company, location, or description. |
 | `company` | string | — | Case-insensitive company filter. |
 | `location` | string | — | Case-insensitive location filter. |
-| `type` | enum | — | `FULL_TIME`, `PART_TIME`, `CONTRACT`, or `INTERNSHIP`. `ALL` disables the filter. |
+| `type` | enum | — | `FULL_TIME`, `PART_TIME`, `CONTRACT`, `INTERNSHIP`, `FREELANCE`, or `UNKNOWN`. `ALL` disables the filter. |
 | `source` | string | — | Exact source name. |
 | `sortBy` | enum | `recent` | `recent`, `oldest`, or `salary`. |
+
+List responses include at most the first 400 characters of `description`.
+Fetch `GET /jobs/:id` for the full description.
 
 Example:
 
@@ -156,7 +162,8 @@ Authentication: not required.
 }
 ```
 
-Returns `201` with public user fields. Registration does not return a token.
+Returns `201` with `{ success: true, message }`. Registration does not return a
+token or create a session.
 
 Possible errors:
 
@@ -186,7 +193,7 @@ Authentication: not required.
 }
 ```
 
-The backend JWT is long-lived (`expiresIn: "365d"`). It remains valid until it expires or the user changes their password, which increments `tokenVersion` and invalidates all previously issued tokens.
+The backend JWT is long-lived (`expiresIn: "60d"`). It remains valid until it expires or the user changes their password, which increments `tokenVersion` and invalidates all previously issued tokens.
 
 ### `GET /auth/me`
 
@@ -234,6 +241,57 @@ Authentication: required.
 Requires a current password match, at least 8 characters, and a value different
 from the current password. Increments the user's `tokenVersion`, which
 invalidates every previously issued backend JWT.
+
+### `POST /auth/forgot-password`
+
+Authentication: not required.
+
+```json
+{
+  "email": "ayesha@example.com"
+}
+```
+
+Returns a generic `200` message whether or not an account exists. When the
+account is verified, a 15-minute password reset link is emailed.
+
+### `POST /auth/reset-password`
+
+Authentication: not required.
+
+```json
+{
+  "token": "reset-token-from-email",
+  "password": "new-password",
+  "logoutAllSessions": true
+}
+```
+
+`logoutAllSessions` defaults to `true`: a successful reset increments
+`tokenVersion`, which revokes every previously issued backend JWT. Pass `false`
+to keep existing sessions signed in; the newly issued session works either way.
+Returns a short-lived `ticket` that the frontend exchanges for a session.
+Invalid or expired reset tokens return `400`.
+
+### `GET /auth/verify-email?token=...`
+
+Authentication: not required.
+
+Verifies the email address and returns a short-lived `ticket` (valid for two
+minutes). Invalid, expired, or already-used links return `400`.
+
+### `POST /auth/exchange-ticket`
+
+Authentication: not required.
+
+```json
+{
+  "ticket": "ticket-from-verification-or-reset"
+}
+```
+
+Exchanges a single-use ticket for a backend JWT and public user fields. Invalid
+or expired tickets return `401`.
 
 ## Saved jobs
 
