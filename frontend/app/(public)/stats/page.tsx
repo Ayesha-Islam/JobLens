@@ -96,7 +96,7 @@ export default function StatsPage() {
           <StatCard
             icon={<Building2 className="w-5 h-5 sm:w-6 sm:h-6" />}
             label="Active Companies"
-            value={getUniqueCompaniesCount(stats).toLocaleString()}
+            value={(stats.uniqueCompanies ?? 0).toLocaleString()}
             color="purple"
           />
           <StatCard
@@ -358,10 +358,6 @@ function StatsPageSkeleton() {
       </div>
     </div>
   );
-}
-
-function getUniqueCompaniesCount(stats: Stats): number {
-  return Math.floor(stats.total * 0.3);
 }
 
 function formatJobType(type: string): string {

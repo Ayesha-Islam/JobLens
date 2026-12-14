@@ -28,6 +28,7 @@ function ResetPasswordForm() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const [logoutAllSessions, setLogoutAllSessions] = useState(true);
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
@@ -46,7 +47,9 @@ function ResetPasswordForm() {
         }
         setIsLoading(true);
         try {
-            const response = await resetPassword(token, password);
+            const response = await resetPassword(token, password, {
+                logoutAllSessions,
+            });
             if (!response.ticket) {
                 throw new Error("Password reset succeeded, but automatic sign-in failed. Please sign in manually.");
             }
@@ -160,6 +163,22 @@ function ResetPasswordForm() {
                                 </button>
                             </div>
                         </div>
+                        <label className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-3 text-sm text-foreground">
+                            <input
+                                type="checkbox"
+                                checked={logoutAllSessions}
+                                onChange={(e) => setLogoutAllSessions(e.target.checked)}
+                                disabled={isLoading || !!success || !token}
+                                className="mt-0.5 h-4 w-4 accent-primary"
+                            />
+                            <span>
+                                Sign out of all other sessions
+                                <span className="mt-0.5 block text-xs text-muted-foreground">
+                                    Recommended if your account may be compromised. This
+                                    session stays signed in either way.
+                                </span>
+                            </span>
+                        </label>
                     </CardContent>
                     <CardFooter className="flex flex-col space-y-4">
                         <Button

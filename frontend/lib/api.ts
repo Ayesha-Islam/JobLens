@@ -29,27 +29,34 @@ type SavedJobWithJob = {
   job: Job;
 };
 
+type FetchOptions = RequestInit & { skipUnauthorizedEvent?: boolean };
+
 async function fetchAPI<T>(
   endpoint: string,
-  options?: RequestInit
+  options?: FetchOptions
 ): Promise<T> {
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
   const url = `${API_URL}/${cleanEndpoint}`;
+  const { skipUnauthorizedEvent = false, ...init } = options ?? {};
 
   console.log('🌐 Fetching:', url);
 
   try {
     const response = await fetch(url, {
-      ...options,
+      ...init,
       headers: {
         'Content-Type': 'application/json',
-        ...options?.headers,
+        ...init.headers,
       },
     });
 
     const data = await response.json();
 
-    if (response.status === 401 && typeof window !== 'undefined') {
+    if (
+      response.status === 401 &&
+      !skipUnauthorizedEvent &&
+      typeof window !== 'undefined'
+    ) {
       window.dispatchEvent(new Event('joblens:unauthorized'));
     }
 
@@ -142,11 +149,16 @@ export async function requestPasswordReset(
 
 export async function resetPassword(
   token: string,
-  password: string
+  password: string,
+  options?: { logoutAllSessions?: boolean }
 ): Promise<PasswordResetResponse> {
   return fetchAPI('auth/reset-password', {
     method: 'POST',
-    body: JSON.stringify({ token, password }),
+    body: JSON.stringify({
+      token,
+      password,
+      logoutAllSessions: options?.logoutAllSessions ?? true,
+    }),
   });
 }
 
@@ -292,6 +304,7 @@ export async function isJobSaved(
       `saved-jobs/check/${jobId}`,
       {
         headers: authHeaders(token),
+        skipUnauthorizedEvent: true,
       }
     );
 
@@ -358,5 +371,6 @@ export async function checkApplication(
 ): Promise<ApiResponse<{ tracked: boolean; status: ApplicationStatus | null }>> {
   return fetchAPI(`applications/check/${jobId}`, {
     headers: authHeaders(token),
+    skipUnauthorizedEvent: true,
   });
 }

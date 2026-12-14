@@ -15,7 +15,7 @@ import { Job } from '@/types';
 import { JobCard } from './JobCard';
 import { JobDetailModal } from './JobDetailModal';
 import { FilterPanel, FilterOptions } from './FilterPanel';
-import { getJobs } from '@/lib/api';
+import { getJobById, getJobs } from '@/lib/api';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -141,6 +141,22 @@ export function BrowseJobs({
     return () => clearTimeout(timer);
   }, [searchQuery, locationQuery]);
   const filteredJobs = jobs || [];
+
+  const openJob = async (job: Job) => {
+    setSelectedJob(job);
+
+    try {
+      const response = await getJobById(job.id);
+      if (response.success && response.data) {
+        setSelectedJob(current =>
+          current?.id === job.id ? response.data : current
+        );
+      }
+    } catch (error) {
+      console.error('Error fetching job details:', error);
+    }
+  };
+
   const handleApplyFilters = (newFilters: FilterOptions) => {
     skipNextDebounce.current =
       searchQuery !== newFilters.search ||
@@ -334,7 +350,9 @@ export function BrowseJobs({
                       isSaved={savedJobs.has(job.id)}
                       onSave={() => onSaveJob(job.id)}
                       onApply={() => onApplyJob(job)}
-                      onClick={() => setSelectedJob(job)}
+                      onClick={() => {
+                        void openJob(job);
+                      }}
                       searchTerms={[searchQuery, locationQuery]}
                     />
                   ))}
@@ -348,7 +366,9 @@ export function BrowseJobs({
                         isSaved={savedJobs.has(job.id)}
                         onSave={() => onSaveJob(job.id)}
                         onApply={() => onApplyJob(job)}
-                        onClick={() => setSelectedJob(job)}
+                        onClick={() => {
+                        void openJob(job);
+                      }}
                         compact
                         searchTerms={[searchQuery, locationQuery]}
                       />
