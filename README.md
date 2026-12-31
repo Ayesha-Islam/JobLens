@@ -102,8 +102,8 @@ npm run build
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Ayesha-Islam/Job-scraper.git
-   cd Job-scraper
+   git clone https://github.com/Ayesha-Islam/JobLens.git
+   cd JobLens
    ```
 2. Copy `api/.env.example` to `api/.env` and configure the database, Redis, JWT, admin, and frontend-origin variables.
 3. Copy `frontend/.env.example` to `frontend/.env.local` and configure the API URL and NextAuth secret.
